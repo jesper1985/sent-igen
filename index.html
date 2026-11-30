@@ -13,7 +13,10 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
-  header { background: var(--brand); color: #fff; padding: 2rem 1rem 3.5rem; }
+  header { background: var(--brand); color: #fff; padding: 1.2rem 1rem 3.5rem; }
+  nav { display: flex; gap: 1.2rem; margin-bottom: 1.4rem; font-weight: 600; font-size: .95rem; }
+  nav a { color: #fff; opacity: .75; text-decoration: none; padding-bottom: .2rem; border-bottom: 2px solid transparent; }
+  nav a.aktiv, nav a:hover { opacity: 1; border-bottom-color: #fff; }
   header .wrap, main { max-width: 1040px; margin: 0 auto; }
   h1 { margin: 0 0 .25rem; font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -.01em; }
   header p { margin: 0; opacity: .85; max-width: 46rem; }
@@ -67,6 +70,7 @@
 <body>
 <header>
   <div class="wrap">
+    <nav><a href="index.html" class="aktiv">Avgångar</a><a href="statistik.html">Statistik</a></nav>
     <h1>Sent igen?</h1>
     <p>Öresundståg Helsingborg ⇄ Malmö och Pågatåg Ystad ⇄ Helsingborg i rusningstid (avgång 07–10 och 15–19). Hitta ditt tåg och se om förseningen kan ge rätt till ersättning från Skånetrafiken.</p>
   </div>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistik – Sent igen?</title>
+<meta name="description" content="Punktlighet, förseningar och inställda tåg för Öresundståg Helsingborg–Malmö och Pågatåg Ystad–Helsingborg i rusningstid.">
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1d2433; --muted: #5d6677; --line: #e3dfd6;
+    --brand: #0b4f6c;
+    /* diagram */
+    --grid: #e7e7e7; --axis: #c2c2c2;
+    --s1: #257de0; --s2: #f47230;                     /* kategorier: Öresundståg, Pågatåg */
+    --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;  /* status */
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--brand); color: #fff; padding: 1.2rem 1rem 3.5rem; }
+  header .wrap, main { max-width: 1040px; margin: 0 auto; }
+  nav { display: flex; gap: 1.2rem; margin-bottom: 1.4rem; font-weight: 600; font-size: .95rem; }
+  nav a { color: #fff; opacity: .75; text-decoration: none; padding-bottom: .2rem; border-bottom: 2px solid transparent; }
+  nav a.aktiv, nav a:hover { opacity: 1; border-bottom-color: #fff; }
+  h1 { margin: 0 0 .25rem; font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -.01em; }
+  header p { margin: 0; opacity: .85; max-width: 46rem; }
+  main { padding: 0 1rem 3rem; margin-top: -2rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; }
+  .filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .9rem; }
+  label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .25rem; text-transform: uppercase; letter-spacing: .04em; }
+  select { width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+  .tiles { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: .9rem; margin: 1rem 0; }
+  .tile .k { color: var(--muted); font-size: .9rem; }
+  .tile .v { font-size: 1.9rem; font-weight: 650; line-height: 1.15; }
+  .tile.hero .v { font-size: 3.2rem; }
+  .tile .sub { color: var(--muted); font-size: .85rem; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; margin-top: .9rem; }
+  .full { margin-top: .9rem; }
+  .grid2 > *, .tiles > * { min-width: 0; }
+  h2 { font-size: 1.05rem; margin: 0; }
+  .desc { color: var(--muted); font-size: .88rem; margin: .1rem 0 .6rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .85rem; color: var(--muted); margin-bottom: .4rem; }
+  .legend span { display: inline-flex; align-items: center; gap: .35rem; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .lk { width: 14px; height: 2px; border-radius: 1px; display: inline-block; }
+  .chart { position: relative; width: 100%; }
+  .chart svg { display: block; width: 100%; overflow: hidden; }
+  .chart text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .chart text.lbl { fill: var(--ink); font-weight: 600; }
+  .hit { fill: transparent; cursor: default; }
+  .mark { transition: opacity .12s; }
+  .chart:hover .mark.dim { opacity: .45; }
+  .tip { position: fixed; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 8px;
+         box-shadow: 0 4px 14px rgba(0,0,0,.08); padding: .45rem .6rem; font-size: .85rem; display: none; z-index: 10; min-width: 140px; }
+  .tip .t { color: var(--muted); font-size: .78rem; margin-bottom: .15rem; }
+  .tip .r { display: flex; align-items: center; gap: .45rem; }
+  .tip .r b { font-variant-numeric: tabular-nums; }
+  .tip .r .n { color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .92rem; }
+  th, td { padding: .5rem .45rem; white-space: nowrap; text-align: left; border-bottom: 1px solid var(--line); }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; }
+  tr:last-child td { border-bottom: 0; }
+  .tablewrap { overflow-x: auto; }
+  .typ { display: inline-block; font-size: .72rem; font-weight: 700; padding: .05rem .4rem; border-radius: 4px; margin-right: .3rem; }
+  .typ-o { background: #e2eef3; color: var(--brand); }
+  .typ-p { background: #ede7f6; color: #5b3a9b; }
+  .empty { padding: 1.5rem; text-align: center; color: var(--muted); }
+  .note { color: var(--muted); font-size: .88rem; margin-top: 1.2rem; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 2rem 1rem; }
+  @media (max-width: 760px) {
+    .tiles { grid-template-columns: 1fr 1fr; }
+    .tile.hero { grid-column: 1 / -1; }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav><a href="index.html">Avgångar</a><a href="statistik.html" class="aktiv">Statistik</a></nav>
+    <h1>Statistik</h1>
+    <p>Hur går det egentligen för tågen i rusningstid? Punktlighet, förseningar och inställda avgångar, uppdaterat varje kväll.</p>
+  </div>
+</header>
+
+<main>
+  <section class="card filter" aria-label="Filter">
+    <div>
+      <label for="period">Period</label>
+      <select id="period">
+        <option value="7">Senaste 7 dagarna</option>
+        <option value="30" selected>Senaste 30 dagarna</option>
+        <option value="90">Senaste 90 dagarna</option>
+        <option value="0">Hela perioden</option>
+      </select>
+    </div>
+    <div>
+      <label for="strecka">Sträcka</label>
+      <select id="strecka">
+        <option value="">Alla sträckor</option>
+        <optgroup label="Öresundståg">
+          <option value="Öresundståg||">Helsingborg ⇄ Malmö</option>
+          <option value="Öresundståg|Helsingborg C|Malmö C">Helsingborg → Malmö</option>
+          <option value="Öresundståg|Malmö C|Helsingborg C">Malmö → Helsingborg</option>
+        </optgroup>
+        <optgroup label="Pågatåg">
+          <option value="Pågatåg||">Ystad ⇄ Helsingborg</option>
+          <option value="Pågatåg|Ystad|Helsingborg C">Ystad → Helsingborg</option>
+          <option value="Pågatåg|Helsingborg C|Ystad">Helsingborg → Ystad</option>
+        </optgroup>
+      </select>
+    </div>
+    <div>
+      <label for="tid">Tid på dygnet</label>
+      <select id="tid">
+        <option value="">Morgon och kväll</option>
+        <option value="morgon">Morgon 07–10</option>
+        <option value="kvall">Kväll 15–19</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="tiles" aria-label="Nyckeltal">
+    <div class="card tile hero"><div class="k">I tid</div><div class="v" id="t-itid">–</div><div class="sub">under 5 min sena vid ankomst</div></div>
+    <div class="card tile"><div class="k">Avgångar</div><div class="v" id="t-antal">–</div><div class="sub" id="t-period"></div></div>
+    <div class="card tile"><div class="k">20 min sena eller mer</div><div class="v" id="t-sena">–</div><div class="sub">ger rätt till ersättning</div></div>
+    <div class="card tile"><div class="k">Inställda</div><div class="v" id="t-inst">–</div><div class="sub" id="t-instp"></div></div>
+    <div class="card tile"><div class="k">Snittförsening</div><div class="v" id="t-snitt">–</div><div class="sub">per avgång som gått</div></div>
+  </section>
+
+  <section class="card full">
+    <h2>Utfall per dag</h2>
+    <p class="desc">Antal avgångar per dag, uppdelat efter hur sent tåget kom fram.</p>
+    <div class="legend" id="leg-dag"></div>
+    <div class="chart" id="c-dag"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Andel i tid per tågtyp</h2>
+      <p class="desc">Andel avgångar per dag som kom fram mindre än 5 min sent.</p>
+      <div class="legend" id="leg-linje"></div>
+      <div class="chart" id="c-linje"></div>
+    </section>
+    <section class="card">
+      <h2>När går det sämst?</h2>
+      <p class="desc">Andel avgångar per avgångstimme som var minst 5 min sena eller inställda.</p>
+      <div class="chart" id="c-timme"></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="card">
+      <h2>Vanligaste orsakerna</h2>
+      <p class="desc">Orsaker som Trafikverket angett för avgångar som var minst 5 min sena eller inställda.</p>
+      <div class="chart" id="c-orsak"></div>
+    </section>
+    <section class="card">
+      <h2>Tågen som strular mest</h2>
+      <p class="desc">Flest avgångar med minst 20 min försening eller inställt.</p>
+      <div class="tablewrap" id="t-tag"></div>
+    </section>
+  </div>
+
+  <section class="card full">
+    <h2>Vecka för vecka</h2>
+    <p class="desc">Samma siffror som diagrammen, i tabellform.</p>
+    <div class="tablewrap" id="t-vecka"></div>
+  </section>
+
+  <p class="note">Statistiken bygger på Trafikverkets uppgifter om faktisk ankomsttid vid slutstationen, för avgångar 07–10 och 15–19. Pågatåg räknas bara när tåget går hela vägen Ystad–Helsingborg utan byte. Avgångar där Trafikverket inte rapporterat någon ankomsttid räknas som avgångar, men inte i andelen i tid eller snittförseningen.</p>
+</main>
+
+<footer>
+  Data: Trafikverkets öppna API (CC0). <span id="uppdaterad"></span><br>
+  Fristående tjänst – inte kopplad till Skånetrafiken eller Trafikverket.
+</footer>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS = "http://www.w3.org/2000/svg";
+let DATA = [];
+
+/* ---------- hjälpare ---------- */
+const UTFALL = [
+  { key: "itid", namn: "I tid (under 5 min)", farg: "--good" },
+  { key: "lite", namn: "5–19 min sent",       farg: "--warning" },
+  { key: "sent", namn: "20 min eller mer",     farg: "--serious" },
+  { key: "inst", namn: "Inställt",             farg: "--critical" },
+];
+const LINJER = [
+  { key: "Öresundståg", namn: "Öresundståg", farg: "--s1" },
+  { key: "Pågatåg",     namn: "Pågatåg",     farg: "--s2" },
+];
+function utfall(r) {
+  if (r.installt) return "inst";
+  if (r.forsening_min == null) return null;
+  if (r.forsening_min >= 20) return "sent";
+  if (r.forsening_min >= 5) return "lite";
+  return "itid";
+}
+const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
+const fmtPct = (v) => (v == null ? "–" : v + " %");
+const datumKort = (d) => { const [, m, dd] = d.split("-"); return `${+dd}/${+m}`; };
+const veckodag = (d) => ["sön", "mån", "tis", "ons", "tor", "fre", "lör"][new Date(d + "T12:00").getDay()];
+function isoVecka(d) {
+  const t = new Date(d + "T12:00"); const dag = (t.getDay() + 6) % 7;
+  t.setDate(t.getDate() - dag + 3); const f = new Date(t.getFullYear(), 0, 4);
+  return [t.getFullYear(), 1 + Math.round(((t - f) / 864e5 - 3 + ((f.getDay() + 6) % 7)) / 7)];
+}
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txt(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; }
+function roundedTop(x, y, w, h, r) {           // stapel med rundad ände uppåt, rak mot baslinjen
+  r = Math.min(r, h, w / 2);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function roundedRight(x, y, w, h, r) {
+  r = Math.min(r, w, h / 2);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`;
+}
+function steg(max) {                       // antal intervall som ger jämna tal
+  const n = max / Math.pow(10, Math.floor(Math.log10(max)));
+  return n === 2 ? 4 : 5;
+}
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+  return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+}
+function legend(id, items, typ) {
+  const box = $(id); box.replaceChildren();
+  items.forEach((it) => {
+    const s = document.createElement("span"), k = document.createElement("i");
+    k.className = typ === "linje" ? "lk" : "sw"; k.style.background = css(it.farg);
+    s.append(k, document.createTextNode(it.namn)); box.appendChild(s);
+  });
+}
+
+/* ---------- tooltip ---------- */
+const tip = $("tip");
+function visaTip(ev, titel, rader) {
+  tip.replaceChildren();
+  const t = document.createElement("div"); t.className = "t"; t.textContent = titel; tip.appendChild(t);
+  rader.forEach(([farg, varde, namn]) => {
+    const r = document.createElement("div"); r.className = "r";
+    if (farg) { const k = document.createElement("i"); k.className = "lk"; k.style.background = farg; r.appendChild(k); }
+    const b = document.createElement("b"); b.textContent = varde;
+    const n = document.createElement("span"); n.className = "n"; n.textContent = namn;
+    r.append(b, n); tip.appendChild(r);
+  });
+  tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY - h - 10;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y < 8) y = ev.clientY + 16;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const gomTip = () => (tip.style.display = "none");
+function tipFor(node, fn) {
+  node.setAttribute("tabindex", "0");
+  node.addEventListener("pointermove", fn);
+  node.addEventListener("pointerleave", gomTip);
+  node.addEventListener("focus", (e) => { const b = node.getBoundingClientRect(); fn({ clientX: b.x + b.width / 2, clientY: b.y }); });
+  node.addEventListener("blur", gomTip);
+}
+
+/* ---------- filter ---------- */
+function urval() {
+  const dagar = +$("period").value;
+  const [prod, rf, rt] = ($("strecka").value || "||").split("|");
+  const tid = $("tid").value;
+  const senast = DATA.length ? DATA.map((r) => r.datum).sort().at(-1) : null;
+  let fran = null;
+  if (dagar && senast) { const d = new Date(senast + "T12:00"); d.setDate(d.getDate() - dagar + 1); fran = d.toISOString().slice(0, 10); }
+  return DATA.filter((r) =>
+    (!fran || r.datum >= fran) &&
+    (!prod || (r.produkt || "Öresundståg") === prod) &&
+    (!rf || (r.fran === rf && r.till === rt)) &&
+    (!tid || (tid === "morgon" ? r.planerad_avgang < "12:00" : r.planerad_avgang >= "12:00")));
+}
+
+/* ---------- nyckeltal ---------- */
+function rakna(rader) {
+  const k = { antal: rader.length, itid: 0, lite: 0, sent: 0, inst: 0, kanda: 0, summa: 0 };
+  rader.forEach((r) => {
+    const u = utfall(r); if (u) k[u]++;
+    if (!r.installt && r.forsening_min != null) { k.kanda++; k.summa += Math.max(0, r.forsening_min); }
+  });
+  k.andelItid = pct(k.itid, k.kanda);
+  k.snitt = k.kanda ? (k.summa / k.kanda).toFixed(1).replace(".", ",") : null;
+  return k;
+}
+function ritaTiles(rader) {
+  const k = rakna(rader);
+  $("t-itid").textContent = fmtPct(k.andelItid);
+  $("t-antal").textContent = k.antal.toLocaleString("sv-SE");
+  const dagar = new Set(rader.map((r) => r.datum)).size;
+  $("t-period").textContent = dagar ? `under ${dagar} ${dagar === 1 ? "dag" : "dagar"}` : "";
+  $("t-sena").textContent = k.sent;
+  $("t-inst").textContent = k.inst;
+  $("t-instp").textContent = k.antal ? `${pct(k.inst, k.antal)} % av avgångarna` : "";
+  $("t-snitt").textContent = k.snitt == null ? "–" : k.snitt + " min";
+}
+
+/* ---------- diagram: utfall per dag (staplade kolumner) ---------- */
+function ritaDag(rader) {
+  const box = $("c-dag"); box.replaceChildren(); legend("leg-dag", UTFALL);
+  const dagar = [...new Set(rader.map((r) => r.datum))].sort();
+  if (!dagar.length) { box.innerHTML = '<div class="empty">Ingen data för urvalet.</div>'; return; }
+  const per = dagar.map((d) => { const k = rakna(rader.filter((r) => r.datum === d)); return { d, k }; });
+  const W = box.clientWidth || 800, H = 240, m = { t: 14, r: 8, b: 38, l: 34 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const ymax = niceMax(Math.max(...per.map((p) => p.k.itid + p.k.lite + p.k.sent + p.k.inst)));
+  const y = (v) => m.t + ih - (v / ymax) * ih;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Utfall per dag" }, box);
+  const nd = steg(ymax);
+  for (let i = 0; i <= nd; i++) {
+    const v = (ymax / nd) * i, yy = y(v);
+    el("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: i ? css("--grid") : css("--axis"), "stroke-width": 1 }, svg);
+    txt(svg, m.l - 6, yy + 4, Math.round(v), { "text-anchor": "end" });
+  }
+  const band = iw / dagar.length, bw = Math.min(24, band * 0.62);
+  const visaVar = Math.ceil(dagar.length / Math.max(1, Math.floor(iw / 46)));
+  per.forEach((p, i) => {
+    const cx = m.l + band * i + band / 2, x = cx - bw / 2;
+    let bas = 0;
+    const segs = UTFALL.map((u) => ({ u, v: p.k[u.key] })).filter((s) => s.v > 0);
+    const g = el("g", {}, svg);
+    segs.forEach((s, j) => {
+      const y0 = y(bas), y1 = y(bas + s.v); bas += s.v;
+      const topp = j === segs.length - 1, gap = j > 0 ? 2 : 0;
+      const h = Math.max(0, y0 - y1 - gap);
+      const node = topp ? el("path", { d: roundedTop(x, y1, bw, h, 4) }, g) : el("rect", { x, y: y1, width: bw, height: h }, g);
+      node.setAttribute("fill", css(s.u.farg)); node.classList.add("mark");
+    });
+    if (i % visaVar === 0 || i === dagar.length - 1) {
+      txt(svg, cx, H - m.b + 16, datumKort(p.d), { "text-anchor": "middle" });
+      txt(svg, cx, H - m.b + 30, veckodag(p.d), { "text-anchor": "middle" });
+    }
+    const hit = el("rect", { x: cx - band / 2, y: m.t, width: band, height: ih, class: "hit" }, svg);
+    tipFor(hit, (ev) => {
+      svg.querySelectorAll("g").forEach((gg) => gg.querySelectorAll(".mark").forEach((mk) => mk.classList.toggle("dim", gg !== g)));
+      visaTip(ev, `${veckodag(p.d)} ${datumKort(p.d)} · ${p.k.antal} avgångar`,
+        UTFALL.map((u) => [css(u.farg), String(p.k[u.key]), u.namn]));
+    });
+    hit.addEventListener("pointerleave", () => svg.querySelectorAll(".dim").forEach((mk) => mk.classList.remove("dim")));
+  });
+}
+
+/* ---------- diagram: andel i tid per tågtyp (linjer) ---------- */
+function ritaLinje(rader) {
+  const box = $("c-linje"); box.replaceChildren();
+  const valda = LINJER.filter((l) => rader.some((r) => (r.produkt || "Öresundståg") === l.key));
+  legend("leg-linje", valda, "linje");
+  const dagar = [...new Set(rader.map((r) => r.datum))].sort();
+  if (!dagar.length) { box.innerHTML = '<div class="empty">Ingen data för urvalet.</div>'; return; }
+  const serier = valda.map((l) => ({ ...l, pts: dagar.map((d) => rakna(rader.filter((r) => r.datum === d && (r.produkt || "Öresundståg") === l.key)).andelItid) }));
+  const W = box.clientWidth || 480, smal = W < 420, H = 220, m = { t: 12, r: smal ? 48 : 136, b: 26, l: 48 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const x = (i) => m.l + (dagar.length === 1 ? iw / 2 : (iw * i) / (dagar.length - 1));
+  const y = (v) => m.t + ih - (v / 100) * ih;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Andel i tid per tågtyp" }, box);
+  [0, 25, 50, 75, 100].forEach((v) => {
+    el("line", { x1: m.l, x2: m.l + iw, y1: y(v), y2: y(v), stroke: v ? css("--grid") : css("--axis"), "stroke-width": 1 }, svg);
+    txt(svg, m.l - 6, y(v) + 4, v + " %", { "text-anchor": "end" });
+  });
+  const visaVar = Math.ceil(dagar.length / Math.max(1, Math.floor(iw / 42)));
+  dagar.forEach((d, i) => { if (i % visaVar === 0 || i === dagar.length - 1) txt(svg, x(i), H - 8, datumKort(d), { "text-anchor": "middle" }); });
+  const kors = el("line", { y1: m.t, y2: m.t + ih, stroke: css("--axis"), "stroke-width": 1, visibility: "hidden" }, svg);
+  serier.forEach((s) => {
+    const farg = css(s.farg);
+    let d = "", penna = false;
+    s.pts.forEach((v, i) => { if (v == null) { penna = false; return; } d += (penna ? "L" : "M") + x(i) + "," + y(v); penna = true; });
+    el("path", { d, fill: "none", stroke: farg, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    s.pts.forEach((v, i) => { if (v != null && (dagar.length <= 14 || i === s.pts.length - 1)) el("circle", { cx: x(i), cy: y(v), r: 4, fill: farg, stroke: "#fff", "stroke-width": 2 }, svg); });
+  });
+  // direktetiketter vid sista punkten, med utrymme om de krockar
+  const slut = serier.map((s) => { let i = s.pts.length - 1; while (i >= 0 && s.pts[i] == null) i--; return { s, i, yy: i >= 0 ? y(s.pts[i]) : null }; }).filter((e) => e.yy != null).sort((a, b) => a.yy - b.yy);
+  for (let k = 1; k < slut.length; k++) if (slut[k].yy - slut[k - 1].yy < 15) slut[k].yy = slut[k - 1].yy + 15;
+  slut.forEach((e) => {
+    const ly = Math.min(e.yy, m.t + ih), lx = m.l + iw + 10;
+    if (Math.abs(ly - y(e.s.pts[e.i])) > 2) el("line", { x1: x(e.i) + 5, y1: y(e.s.pts[e.i]), x2: lx - 3, y2: ly - 4, stroke: css("--axis"), "stroke-width": 1 }, svg);
+    txt(svg, lx, ly, smal ? `${e.s.pts[e.i]} %` : `${e.s.namn} ${e.s.pts[e.i]} %`, { class: "lbl" });
+  });
+  const hit = el("rect", { x: m.l, y: m.t, width: iw, height: ih, class: "hit" }, svg);
+  const hantera = (ev) => {
+    const b = svg.getBoundingClientRect(), px = ((ev.clientX - b.x) / b.width) * W;
+    let i = dagar.length === 1 ? 0 : Math.round(((px - m.l) / iw) * (dagar.length - 1)); i = Math.max(0, Math.min(dagar.length - 1, i));
+    kors.setAttribute("x1", x(i)); kors.setAttribute("x2", x(i)); kors.setAttribute("visibility", "visible");
+    visaTip(ev, `${veckodag(dagar[i])} ${datumKort(dagar[i])}`, serier.map((s) => [css(s.farg), fmtPct(s.pts[i]), s.namn]));
+  };
+  tipFor(hit, hantera);
+  hit.addEventListener("pointerleave", () => kors.setAttribute("visibility", "hidden"));
+}
+
+/* ---------- diagram: per avgångstimme (kolumner) ---------- */
+function ritaTimme(rader) {
+  const box = $("c-timme"); box.replaceChildren();
+  const timmar = [...new Set(rader.map((r) => r.planerad_avgang.slice(0, 2)))].sort();
+  if (!timmar.length) { box.innerHTML = '<div class="empty">Ingen data för urvalet.</div>'; return; }
+  const per = timmar.map((h) => {
+    const rr = rader.filter((r) => r.planerad_avgang.startsWith(h));
+    const k = rakna(rr), dalig = k.lite + k.sent + k.inst, bas = k.kanda + k.inst;
+    return { h, v: pct(dalig, bas), dalig, bas };
+  });
+  const W = box.clientWidth || 480, H = 220, m = { t: 22, r: 8, b: 26, l: 46 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const ymax = Math.max(10, niceMax(Math.max(...per.map((p) => p.v || 0))));
+  const y = (v) => m.t + ih - (v / ymax) * ih;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Andel sena per avgångstimme" }, box);
+  const nd = steg(ymax);
+  for (let i = 0; i <= nd; i++) {
+    const v = (ymax / nd) * i;
+    el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: i ? css("--grid") : css("--axis"), "stroke-width": 1 }, svg);
+    txt(svg, m.l - 6, y(v) + 4, Math.round(v) + " %", { "text-anchor": "end" });
+  }
+  const band = iw / per.length, bw = Math.min(24, band * 0.6);
+  const max = Math.max(...per.map((p) => p.v || 0));
+  per.forEach((p, i) => {
+    const cx = m.l + band * i + band / 2;
+    if (p.v) el("path", { d: roundedTop(cx - bw / 2, y(p.v), bw, y(0) - y(p.v), 4), fill: css("--s1"), class: "mark" }, svg);
+    txt(svg, cx, H - 8, p.h, { "text-anchor": "middle" });
+    if (p.v === max && max > 0) txt(svg, cx, y(p.v) - 6, p.v + " %", { "text-anchor": "middle", class: "lbl" });
+    const hit = el("rect", { x: cx - band / 2, y: m.t, width: band, height: ih, class: "hit" }, svg);
+    tipFor(hit, (ev) => visaTip(ev, `Avgång kl. ${p.h}–${p.h}:59`, [[css("--s1"), fmtPct(p.v), `sena eller inställda (${p.dalig} av ${p.bas})`]]));
+  });
+}
+
+/* ---------- diagram: orsaker (liggande staplar) ---------- */
+function ritaOrsak(rader) {
+  const box = $("c-orsak"); box.replaceChildren();
+  const rakn = new Map();
+  rader.filter((r) => r.installt || (r.forsening_min != null && r.forsening_min >= 5))
+    .forEach((r) => (r.avvikelser || []).forEach((a) => {
+      if (["Inställt", "Spårändrat", "Nästa avgång", "Kort tåg", "Åter i trafik"].includes(a)) return;   // information, inte orsak
+      rakn.set(a, (rakn.get(a) || 0) + 1);
+    }));
+  const top = [...rakn].sort((a, b) => b[1] - a[1]).slice(0, 8);
+  if (!top.length) { box.innerHTML = '<div class="empty">Inga angivna orsaker för urvalet.</div>'; return; }
+  const W = box.clientWidth || 480, rad = 30, H = top.length * rad + 6, lw = Math.min(150, W * 0.38);
+  const iw = W - lw - 40, max = top[0][1];
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": "Vanligaste orsakerna" }, box);
+  el("line", { x1: lw, x2: lw, y1: 0, y2: H, stroke: css("--axis"), "stroke-width": 1 }, svg);
+  top.forEach(([namn, n], i) => {
+    const yy = i * rad + 6, bh = 16, w = Math.max(2, (n / max) * iw);
+    txt(svg, lw - 8, yy + bh / 2 + 4, namn, { "text-anchor": "end", class: "lbl" });
+    el("path", { d: roundedRight(lw, yy, w, bh, 4), fill: css("--s1"), class: "mark" }, svg);
+    txt(svg, lw + w + 6, yy + bh / 2 + 4, n);
+  });
+}
+
+/* ---------- tabeller ---------- */
+function cell(tr, s, num) { const td = document.createElement("td"); td.textContent = s; if (num) td.className = "num"; tr.appendChild(td); return td; }
+function tabell(box, rubriker, rader, fyll) {
+  box.replaceChildren();
+  if (!rader.length) { box.innerHTML = '<div class="empty">Ingen data för urvalet.</div>'; return; }
+  const t = document.createElement("table"), th = document.createElement("thead"), hr = document.createElement("tr");
+  rubriker.forEach(([s, num]) => { const c = document.createElement("th"); c.textContent = s; if (num) c.className = "num"; hr.appendChild(c); });
+  th.appendChild(hr); t.appendChild(th);
+  const tb = document.createElement("tbody"); rader.forEach((r) => { const tr = document.createElement("tr"); fyll(tr, r); tb.appendChild(tr); });
+  t.appendChild(tb); box.appendChild(t);
+}
+const kort = (s) => ({ "Helsingborg C": "Hbg", "Malmö C": "Malmö" }[s] || s);
+
+function ritaTag(rader) {
+  const grupper = new Map();
+  rader.forEach((r) => {
+    const k = `${r.produkt}|${r.tag}|${r.fran}|${r.till}`;
+    if (!grupper.has(k)) grupper.set(k, { r, rr: [] });
+    grupper.get(k).rr.push(r);
+  });
+  const lista = [...grupper.values()].map(({ r, rr }) => {
+    const k = rakna(rr), tider = rr.map((x) => x.planerad_avgang).sort();
+    return { r, k, problem: k.sent + k.inst, tid: tider[Math.floor(tider.length / 2)] };
+  }).filter((x) => x.problem > 0).sort((a, b) => b.problem - a.problem || b.k.inst - a.k.inst).slice(0, 8);
+  tabell($("t-tag"), [["Tåg"], ["Sträcka"], ["Avg."], ["≥ 20 min", 1], ["Inställt", 1], ["Av", 1]], lista, (tr, x) => {
+    const td = cell(tr, "");
+    const b = document.createElement("span"); b.className = "typ " + ((x.r.produkt || "") === "Pågatåg" ? "typ-p" : "typ-o");
+    b.textContent = (x.r.produkt || "Öresundståg") === "Pågatåg" ? "P" : "Ö"; b.title = x.r.produkt;
+    td.append(b, document.createTextNode(x.r.tag));
+    cell(tr, `${kort(x.r.fran)} → ${kort(x.r.till)}`); cell(tr, x.tid);
+    cell(tr, x.k.sent, 1); cell(tr, x.k.inst, 1); cell(tr, x.k.antal, 1);
+  });
+  if (!lista.length) $("t-tag").innerHTML = '<div class="empty">Inga avgångar med 20 min försening eller mer. Bra jobbat, tågen!</div>';
+}
+
+function ritaVecka(rader) {
+  const grupper = new Map();
+  rader.forEach((r) => { const [y, v] = isoVecka(r.datum), k = `${y}-${String(v).padStart(2, "0")}`; if (!grupper.has(k)) grupper.set(k, { y, v, rr: [] }); grupper.get(k).rr.push(r); });
+  const lista = [...grupper.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([, g]) => ({ ...g, k: rakna(g.rr) }));
+  tabell($("t-vecka"), [["Vecka"], ["Avgångar", 1], ["I tid", 1], ["5–19 min", 1], ["≥ 20 min", 1], ["Inställda", 1], ["Snitt", 1]], lista, (tr, g) => {
+    cell(tr, `v. ${g.v} ${g.y}`); cell(tr, g.k.antal, 1); cell(tr, fmtPct(g.k.andelItid), 1);
+    cell(tr, g.k.lite, 1); cell(tr, g.k.sent, 1); cell(tr, g.k.inst, 1); cell(tr, g.k.snitt == null ? "–" : g.k.snitt + " min", 1);
+  });
+}
+
+/* ---------- start ---------- */
+function rita() {
+  gomTip();
+  const rader = urval();
+  ritaTiles(rader); ritaDag(rader); ritaLinje(rader); ritaTimme(rader); ritaOrsak(rader); ritaTag(rader); ritaVecka(rader);
+}
+fetch("data/forseningar.json", { cache: "no-store" })
+  .then((r) => r.json())
+  .then((d) => {
+    DATA = d;
+    if (d.length) {
+      const datum = d.map((r) => r.datum).sort();
+      $("uppdaterad").textContent = `Data från ${datum[0]} till ${datum.at(-1)}.`;
+    }
+    rita();
+  })
+  .catch(() => { document.querySelector("main").insertAdjacentHTML("afterbegin", '<div class="card empty">Kunde inte läsa data/forseningar.json.</div>'); });
+["period", "strecka", "tid"].forEach((id) => $(id).addEventListener("input", rita));
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(rita, 150); });
+</script>
+</body>
+</html>
