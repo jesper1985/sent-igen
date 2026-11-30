@@ -524,6 +524,12 @@ function rita() {
   const rader = urval();
   ritaTiles(rader); ritaDag(rader); ritaLinje(rader); ritaTimme(rader); ritaOrsak(rader); ritaTag(rader); ritaVecka(rader);
 }
+// Förvälj sträckan som användaren sparat som "din resa" på startsidan
+try {
+  const sparad = localStorage.getItem("sentigen.resa");
+  const opt = sparad && [...$("strecka").options].find((o) => o.value.endsWith("|" + sparad));
+  if (opt) $("strecka").value = opt.value;
+} catch {}
 fetch("data/forseningar.json", { cache: "no-store" })
   .then((r) => r.json())
   .then((d) => {

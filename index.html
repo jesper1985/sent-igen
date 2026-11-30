@@ -22,70 +22,130 @@
 <style>
   :root {
     --bg: #f6f4ef; --card: #ffffff; --ink: #1d2433; --muted: #5d6677; --line: #e3dfd6;
-    --brand: #0b4f6c;
+    --brand: #0b4f6c; --brand-soft: #e2eef3; --focus: #f2a600;
     /* badge-text, alla minst 4,5:1 mot sin bakgrund */
     --ok: #256b42; --warn: #8a5a00; --bad: #b02e22; --info: #565d6b;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
-  header { background: var(--brand); color: #fff; padding: 1.2rem 1rem 3.5rem; }
-  nav { display: flex; gap: 1.2rem; margin-bottom: 1.4rem; font-weight: 600; font-size: .95rem; }
-  nav a { color: #fff; opacity: .75; text-decoration: none; padding-bottom: .2rem; border-bottom: 2px solid transparent; }
-  nav a.aktiv, nav a:hover { opacity: 1; border-bottom-color: #fff; }
-  header .wrap, main { max-width: 1040px; margin: 0 auto; }
-  h1 { margin: 0 0 .25rem; font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -.01em; }
-  header p { margin: 0; opacity: .85; max-width: 46rem; }
-  main { padding: 0 1rem 3rem; margin-top: -2rem; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; }
-  .filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .9rem; align-items: end; }
-  label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .25rem; text-transform: uppercase; letter-spacing: .04em; }
-  select, input[type=search] { width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
-  select:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #f2a600; outline-offset: 2px; }
+  body { margin: 0; font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   [hidden] { display: none !important; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .check { display: flex; gap: .5rem; align-items: center; font-weight: 600; padding-bottom: .5rem; cursor: pointer;
-           text-transform: none; letter-spacing: 0; font-size: .95rem; color: var(--ink); margin: 0; }
-  .check input { width: 1.1rem; height: 1.1rem; accent-color: var(--brand); }
-  .lage { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; align-items: baseline; margin: 1rem .2rem .7rem; }
-  .sammanfattning { font-size: 1.02rem; }
+
+  header { background: var(--brand); color: #fff; padding: 1.2rem 1rem 3.2rem; }
+  nav { display: flex; gap: 1.2rem; margin-bottom: 1.2rem; font-weight: 600; font-size: .95rem; }
+  nav a { color: #fff; opacity: .75; text-decoration: none; padding-bottom: .2rem; border-bottom: 2px solid transparent; }
+  nav a.aktiv, nav a:hover { opacity: 1; border-bottom-color: #fff; }
+  header .wrap, main { max-width: 880px; margin: 0 auto; }
+  h1 { margin: 0 0 .2rem; font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -.01em; }
+  header p { margin: 0; opacity: .85; }
+  main { padding: 0 1rem 3rem; margin-top: -2rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; }
+
+  /* ---- din resa ---- */
+  .resa fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .resa legend { font-weight: 700; font-size: 1.05rem; padding: 0; margin-bottom: .15rem; }
+  .resa .hint { color: var(--muted); font-size: .88rem; margin: 0 0 .7rem; }
+  .resa.ny .hint { color: var(--brand); font-weight: 600; }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { display: block; padding: .55rem .75rem; border: 1.5px solid var(--line); border-radius: 10px; cursor: pointer; background: #fff; font-weight: 650; line-height: 1.25; }
+  .chip small { display: block; font-weight: 500; color: var(--muted); font-size: .78rem; }
+  .chip span:hover { border-color: #b9c6cc; }
+  .chip input:checked + span { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand); }
+  .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .verktyg { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+  .verktyg select { padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+  .toggle { display: inline-flex; gap: .45rem; align-items: center; font-weight: 600; cursor: pointer; }
+  .toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--brand); }
+  .toggle .antal { color: var(--muted); font-weight: 500; }
+  details.fler { margin-left: auto; }
+  details.fler summary { cursor: pointer; color: var(--brand); font-weight: 600; list-style: none; }
+  details.fler summary::-webkit-details-marker { display: none; }
+  details.fler summary::after { content: " ▾"; }
+  details.fler[open] summary::after { content: " ▴"; }
+  .fler-ruta { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: .8rem; margin-top: .8rem; }
+  .fler-ruta label { display: block; font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: .2rem; }
+  .fler-ruta select, .fler-ruta input { width: 100%; padding: .45rem .55rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+  details.fler[open] { flex-basis: 100%; margin-left: 0; }
+
+  /* ---- läge ---- */
+  .lage { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem 1rem; align-items: baseline; margin: 1rem .2rem .4rem; }
   .sammanfattning b { font-weight: 650; }
-  .farsk { color: var(--muted); font-size: .88rem; display: inline-flex; align-items: center; gap: .4rem; }
+  .farsk { color: var(--muted); font-size: .85rem; display: inline-flex; align-items: center; gap: .4rem; }
   .farsk::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #0aac23; }
   .farsk.gammal::before { background: #fbb315; }
-  .tablewrap { overflow-x: auto; padding: 0; }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  th, td { padding: .6rem .65rem; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #faf9f6; position: sticky; top: 0; }
-  tr:last-child td { border-bottom: 0; }
-  td.dev { white-space: normal; color: var(--muted); font-size: .88rem; min-width: 8rem; }
-  .was { color: var(--muted); text-decoration: line-through; margin-right: .3rem; font-size: .9em; }
-  .badge { display: inline-block; padding: .12rem .55rem; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+
+  /* ---- lista per dag ---- */
+  .dag { margin-top: 1.1rem; }
+  .dag-topp { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; flex-wrap: wrap; margin: 0 .2rem .45rem; }
+  .dag h2 { font-size: 1.05rem; margin: 0; }
+  .dag h2 span { color: var(--muted); font-weight: 500; margin-left: .35rem; }
+  .dag-sum { color: var(--muted); font-size: .85rem; }
+  .lista { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .tur { display: grid; grid-template-columns: 8.4rem 1fr auto; gap: .2rem .9rem; align-items: center; padding: .6rem .9rem; border-top: 1px solid var(--line); }
+  .tur:first-child { border-top: 0; }
+  .tur.problem { background: #fffaf6; }
+  .tid { font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .tid b { font-size: 1.05rem; }
+  .tid .ank { color: var(--muted); white-space: nowrap; }
+  .tid .kom.lite { color: var(--muted); }
+  .tid .kom { display: block; font-size: .82rem; color: var(--bad); font-weight: 600; }
+  .tid s { color: var(--muted); font-weight: 400; }
+  .info { min-width: 0; line-height: 1.3; }
+  .strk { font-weight: 600; }
+  .lista.en-resa .strk { display: none; }
+  .lista.en-resa .meta.forst { color: var(--ink); font-size: .95rem; font-weight: 600; }
+  .meta { color: var(--muted); font-size: .85rem; }
+  .alt { font-size: .85rem; margin-top: .15rem; }
+  .status { display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; }
+  .badge { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .85rem; font-weight: 650; white-space: nowrap; }
   .b-ok { background: #e6f4ec; color: var(--ok); }
   .b-warn { background: #fdf3e1; color: var(--warn); }
   .b-bad { background: #fbe9e7; color: var(--bad); }
   .b-info { background: #eef0f3; color: var(--info); }
-  .typ { display: inline-block; font-size: .72rem; font-weight: 700; padding: .05rem .4rem; border-radius: 4px; margin-right: .25rem; vertical-align: 1px; }
-  .typ-o { background: #e2eef3; color: var(--brand); }
+  .typ { display: inline-block; font-size: .7rem; font-weight: 700; padding: 0 .35rem; border-radius: 4px; margin-right: .2rem; vertical-align: 1px; }
+  .typ-o { background: var(--brand-soft); color: var(--brand); }
   .typ-p { background: #ede7f6; color: #5b3a9b; }
-  a.apply { color: var(--brand); font-weight: 600; }
-  .empty { padding: 2rem; text-align: center; color: var(--muted); white-space: normal; }
-  h2 { font-size: 1.2rem; margin: 2rem 0 .6rem; }
-  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .9rem; }
-  .rules .card b { font-size: 1.4rem; display: block; color: var(--brand); }
+  button.ansok { font: inherit; font-size: .85rem; font-weight: 700; color: #fff; background: var(--brand); border: 0; border-radius: 8px; padding: .3rem .65rem; cursor: pointer; white-space: nowrap; }
+  button.ansok.kanske { background: #fff; color: var(--brand); box-shadow: inset 0 0 0 1.5px var(--brand); }
+  button.ansok:hover { filter: brightness(1.12); }
+  .empty { padding: 2rem 1rem; text-align: center; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-top: 1rem; }
+
+  /* ---- regler ---- */
+  h2.sek { font-size: 1.15rem; margin: 2.2rem 0 .6rem; }
+  .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .8rem; }
+  .rules .card b { font-size: 1.35rem; display: block; color: var(--brand); }
   .note { color: var(--muted); font-size: .9rem; }
   .note a { color: var(--brand); font-weight: 600; }
-  @media (max-width: 640px) {
-    .check { grid-column: 1 / -1; }
-    thead { display: none; }
-    table, tbody, tr, td { display: block; width: 100%; }
-    tr { padding: .7rem .9rem; border-bottom: 1px solid var(--line); }
-    tr:last-child { border-bottom: 0; }
-    td { display: flex; justify-content: space-between; gap: 1rem; padding: .18rem 0; border: 0; white-space: normal; text-align: right; }
-    td::before { content: attr(data-l); color: var(--muted); font-size: .85rem; text-align: left; }
-    td.dev { min-width: 0; }
-    td.dev:empty { display: none; }
-    td.empty { display: block; text-align: center; }
-    td.empty::before { content: none; }
+
+  /* ---- dialog ---- */
+  dialog { border: 0; border-radius: 16px; padding: 0; width: min(520px, calc(100vw - 1.5rem)); max-height: calc(100vh - 2rem); color: var(--ink); box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+  dialog::backdrop { background: rgba(14, 30, 40, .55); }
+  .dlg { padding: 1.2rem 1.3rem 1.3rem; }
+  .dlg-topp { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+  .dlg h2 { margin: 0; font-size: 1.25rem; }
+  .stang { font: inherit; font-size: 1.4rem; line-height: 1; background: none; border: 0; cursor: pointer; color: var(--muted); padding: .1rem .3rem; border-radius: 6px; }
+  .lead { margin: .5rem 0 1rem; }
+  .lead b { color: var(--brand); }
+  dl.uppg { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: 0; padding: .8rem 1rem; background: #faf9f6; border: 1px solid var(--line); border-radius: 10px; font-size: .95rem; }
+  dl.uppg dt { color: var(--muted); }
+  dl.uppg dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .knappar { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; align-items: center; }
+  .knapp { display: inline-flex; align-items: center; gap: .4rem; font: inherit; font-weight: 700; border-radius: 10px; padding: .6rem 1rem; cursor: pointer; text-decoration: none; border: 0; }
+  .knapp.prim { background: var(--brand); color: #fff; }
+  .knapp.sek { background: #fff; color: var(--brand); box-shadow: inset 0 0 0 1.5px var(--brand); }
+  .kopierat { color: var(--ok); font-weight: 600; font-size: .9rem; }
+  .dlg h3 { font-size: .95rem; margin: 1.2rem 0 .3rem; }
+  .dlg ul { margin: 0; padding-left: 1.2rem; font-size: .93rem; }
+  .dlg .obs { font-size: .88rem; color: var(--muted); margin: .9rem 0 0; }
+
+  @media (max-width: 560px) {
+    .chips { grid-template-columns: 1fr 1fr; gap: .4rem; }
+    .chip span { padding: .45rem .6rem; }
+    .tur { grid-template-columns: 4.3rem 1fr auto; gap: .15rem .6rem; padding: .6rem .75rem; }
+    .tid .ank { display: block; }
+    details.fler { margin-left: 0; }
   }
   footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 2rem 1rem; }
 </style>
@@ -95,30 +155,25 @@
   <div class="wrap">
     <nav aria-label="Huvudmeny"><a href="index.html" class="aktiv" aria-current="page">Avgångar</a><a href="statistik.html">Statistik</a></nav>
     <h1>Sent igen?</h1>
-    <p>Öresundståg Helsingborg ⇄ Malmö och Pågatåg Ystad ⇄ Helsingborg i rusningstid (avgång 07–10 och 15–19). Hitta ditt tåg och se om förseningen kan ge rätt till ersättning från Skånetrafiken.</p>
+    <p>Var ditt tåg sent? Se förseningar i rusningstid och om du har rätt till ersättning.</p>
   </div>
 </header>
 
 <main>
-  <section class="card filter" aria-label="Filter">
-    <div>
-      <label for="riktning">Sträcka</label>
-      <select id="riktning">
-        <option value="">Alla sträckor</option>
-        <optgroup label="Öresundståg">
-          <option value="Öresundståg||">Helsingborg ⇄ Malmö</option>
-          <option value="Öresundståg|Helsingborg C|Malmö C">Helsingborg → Malmö</option>
-          <option value="Öresundståg|Malmö C|Helsingborg C">Malmö → Helsingborg</option>
-        </optgroup>
-        <optgroup label="Pågatåg">
-          <option value="Pågatåg||">Ystad ⇄ Helsingborg</option>
-          <option value="Pågatåg|Ystad|Helsingborg C">Ystad → Helsingborg</option>
-          <option value="Pågatåg|Helsingborg C|Ystad">Helsingborg → Ystad</option>
-        </optgroup>
-      </select>
-    </div>
-    <div>
-      <label for="dagar">Dag</label>
+  <section class="card resa" id="resa-kort" aria-label="Din resa och filter">
+    <fieldset>
+      <legend id="resa-rubrik">Din resa</legend>
+      <p class="hint" id="resa-hint">Sparat i den här webbläsaren</p>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="resa" value="Helsingborg C|Malmö C"><span>Hbg → Malmö<small>Öresundståg</small></span></label>
+        <label class="chip"><input type="radio" name="resa" value="Malmö C|Helsingborg C"><span>Malmö → Hbg<small>Öresundståg</small></span></label>
+        <label class="chip"><input type="radio" name="resa" value="Ystad|Helsingborg C"><span>Ystad → Hbg<small>Pågatåg</small></span></label>
+        <label class="chip"><input type="radio" name="resa" value="Helsingborg C|Ystad"><span>Hbg → Ystad<small>Pågatåg</small></span></label>
+        <label class="chip"><input type="radio" name="resa" value="" checked><span>Alla sträckor<small>båda tågtyperna</small></span></label>
+      </div>
+    </fieldset>
+    <div class="verktyg">
+      <label class="sr-only" for="dagar">Dag</label>
       <select id="dagar">
         <option value="idag">Idag</option>
         <option value="igar">Igår</option>
@@ -127,21 +182,17 @@
         <option value="alla">Alla dagar</option>
         <option value="valj">Välj dag …</option>
       </select>
+      <label class="toggle"><input type="checkbox" id="ersattning"> Bara ersättningsbara <span class="antal" id="antal-ers"></span></label>
+      <details class="fler" id="fler">
+        <summary>Fler filter</summary>
+        <div class="fler-ruta">
+          <div id="valj-dag-ruta" hidden><label for="valj-dag">Vilken dag</label><select id="valj-dag"></select></div>
+          <div><label for="period">Tid på dygnet</label>
+            <select id="period"><option value="">Morgon och kväll</option><option value="morgon">Morgon 07–10</option><option value="kvall">Kväll 15–19</option></select></div>
+          <div><label for="tag">Tågnummer</label><input type="search" id="tag" placeholder="t.ex. 1016" inputmode="numeric" autocomplete="off"></div>
+        </div>
+      </details>
     </div>
-    <div id="valj-dag-ruta" hidden>
-      <label for="valj-dag">Vilken dag</label>
-      <select id="valj-dag"></select>
-    </div>
-    <div>
-      <label for="period">Tid på dygnet</label>
-      <select id="period">
-        <option value="">Morgon och kväll</option>
-        <option value="morgon">Morgon 07–10</option>
-        <option value="kvall">Kväll 15–19</option>
-      </select>
-    </div>
-    <div><label for="tag">Tågnummer</label><input type="search" id="tag" placeholder="t.ex. 1016" inputmode="numeric" autocomplete="off"></div>
-    <label class="check"><input type="checkbox" id="ersattning"> Endast ersättningsberättigade</label>
   </section>
 
   <div class="lage">
@@ -149,23 +200,15 @@
     <div class="farsk" id="farsk"></div>
   </div>
 
-  <section class="card tablewrap">
-    <table>
-      <caption class="sr-only">Avgångar som matchar filtret</caption>
-      <thead>
-        <tr><th>Dag</th><th>Tåg</th><th>Sträcka</th><th>Avgång</th><th>Ankomst</th><th>Försening</th><th>Ersättning</th><th>Orsak</th></tr>
-      </thead>
-      <tbody id="rader"><tr><td colspan="8" class="empty">Laddar …</td></tr></tbody>
-    </table>
-  </section>
+  <div id="lista"></div>
 
-  <h2>Så fungerar förseningsersättningen</h2>
+  <h2 class="sek">Så fungerar förseningsersättningen</h2>
   <div class="rules">
     <div class="card"><b>50 %</b>av biljettpriset vid 20–39 minuters försening till slutdestinationen</div>
     <div class="card"><b>75 %</b>vid 40–59 minuters försening</div>
     <div class="card"><b>100 %</b>vid 60 minuter eller mer</div>
   </div>
-  <p class="note">Förseningen räknas vid ankomst till <em>din</em> slutdestination, inklusive eventuella byten. Har du periodbiljett gäller särskilda regler. Sidan är en vägledning – Skånetrafiken prövar varje ansökan. <a id="ansokan-lank" href="#" target="_blank" rel="noopener">Ansök om förseningsersättning hos Skånetrafiken →</a></p>
+  <p class="note">Förseningen räknas vid ankomst till <em>din</em> slutdestination, inklusive eventuella byten. Ställs ett tåg in räknas förseningen med nästa tåg som går. Har du periodbiljett gäller särskilda regler. Sidan är en vägledning – Skånetrafiken prövar varje ansökan. <a class="ansokan-lank" href="#" target="_blank" rel="noopener">Ansök om förseningsersättning hos Skånetrafiken →</a></p>
 </main>
 
 <footer>
@@ -173,61 +216,86 @@
   Fristående tjänst – inte kopplad till Skånetrafiken eller Trafikverket.
 </footer>
 
+<dialog id="dlg" aria-labelledby="dlg-rubrik">
+  <div class="dlg">
+    <div class="dlg-topp">
+      <h2 id="dlg-rubrik">Ansök om förseningsersättning</h2>
+      <button class="stang" id="dlg-stang" aria-label="Stäng">×</button>
+    </div>
+    <p class="lead" id="dlg-lead"></p>
+    <dl class="uppg" id="dlg-uppg"></dl>
+    <div class="knappar">
+      <button class="knapp sek" id="dlg-kopiera">Kopiera uppgifterna</button>
+      <a class="knapp prim ansokan-lank" href="#" target="_blank" rel="noopener">Till Skånetrafikens ansökan →</a>
+      <span class="kopierat" id="dlg-kopierat" aria-live="polite"></span>
+    </div>
+    <h3>Det här behöver du</h3>
+    <ul>
+      <li>Biljett-id eller bokningsnummer för din biljett</li>
+      <li>Uppgifterna ovan – kopiera och klistra in dem i formuläret</li>
+      <li>Kvitto om du tog taxi eller egen bil</li>
+    </ul>
+    <p class="obs" id="dlg-obs">Förseningen räknas till <em>din</em> slutstation. Klev du av tidigare, till exempel i Lund eller Landskrona, kan din försening vara en annan än den som visas här.</p>
+  </div>
+</dialog>
+
 <script>
 // Byt till den exakta länken till Skånetrafikens ansökningsformulär
 const ANSOKAN_URL = "https://www.skanetrafiken.se/";
+const SIDA = "https://jesper1985.github.io/sent-igen/";
+const NYCKEL_RESA = "sentigen.resa";
 
 // Meddelanden från Trafikverket som är information, inte orsaker
 const INTE_ORSAK = new Set(["Inställt", "Spårändrat", "Nästa avgång", "Kort tåg", "Åter i trafik", "Ändrad avgångstid", "Ny tid", "Tåget går inte"]);
 
 const $ = (id) => document.getElementById(id);
-$("ansokan-lank").href = ANSOKAN_URL;
+document.querySelectorAll(".ansokan-lank").forEach((a) => (a.href = ANSOKAN_URL));
 let DATA = [];
+let RADER = {};   // id → resa, för dialogen
+
+/* ---------- lagring (kan saknas i vissa webbläsare) ---------- */
+const lagring = {
+  hamta(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  spara(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
+};
 
 /* ---------- datum ---------- */
 const MAN = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+const MAN_LANG = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 const VD = ["sön", "mån", "tis", "ons", "tor", "fre", "lör"];
 const VD_LANG = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
-function idagISO() {   // dagens datum i Sverige, oavsett var läsaren är
-  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
-}
+const idagISO = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
 function flyttaDag(iso, n) { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+const dObj = (iso) => new Date(iso + "T12:00");
 function dagText(iso) {
   const idag = idagISO();
   if (iso === idag) return "Idag";
   if (iso === flyttaDag(idag, -1)) return "Igår";
-  const d = new Date(iso + "T12:00");
-  return `${VD[d.getDay()]} ${d.getDate()} ${MAN[d.getMonth()]}`;
+  const d = dObj(iso); return `${VD[d.getDay()]} ${d.getDate()} ${MAN[d.getMonth()]}`;
 }
-function dagLang(iso) { const d = new Date(iso + "T12:00"); return `${VD_LANG[d.getDay()]} ${d.getDate()} ${MAN[d.getMonth()]}`; }
+const dagLang = (iso) => { const d = dObj(iso); return `${VD_LANG[d.getDay()]} ${d.getDate()} ${MAN[d.getMonth()]}`; };
+const datumHelt = (iso) => { const d = dObj(iso); return `${VD_LANG[d.getDay()]} ${d.getDate()} ${MAN_LANG[d.getMonth()]} ${d.getFullYear()}`; };
 const minuter = (hm) => +hm.slice(0, 2) * 60 + +hm.slice(3, 5);
 
-/* ---------- celler ---------- */
+/* ---------- hjälpare ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const kort = (s) => ({ "Helsingborg C": "Hbg", "Malmö C": "Malmö" }[s] || s);
+const prod = (r) => r.produkt || "Öresundståg";
+const orsaker = (r) => (r.avvikelser || []).filter((a) => !INTE_ORSAK.has(a));
+const plural = (n, en, fler) => `${n} ${n === 1 ? en : fler}`;
+const sen = (r) => !r.installt && r.forsening_min != null && r.forsening_min >= 20;
+
 // Branschmåttet RT+5: högst 5 min sent räknas som i tid
-function badgeForsening(r) {
+function badge(r) {
   if (r.installt) return '<span class="badge b-bad">Inställt</span>';
   if (r.forsening_min == null) return '<span class="badge b-info">Uppgift saknas</span>';
   const m = r.forsening_min;
   const cls = m >= 20 ? "b-bad" : m > 5 ? "b-warn" : "b-ok";
   return `<span class="badge ${cls}">${m <= 0 ? "I tid" : "+" + m + " min"}</span>`;
 }
-function tidcell(plan, faktisk) {   // visa faktisk tid bara när den skiljer minst 2 min
-  if (!faktisk || Math.abs(minuter(faktisk) - minuter(plan)) < 2) return plan;
-  return `<span><span class="was" aria-label="planerad ${plan}">${plan}</span><span aria-label="faktisk ${faktisk}">${faktisk}</span></span>`;
-}
-const kort = (s) => ({ "Helsingborg C": "Hbg", "Malmö C": "Malmö" }[s] || s);
-const prod = (r) => r.produkt || "Öresundståg";
-const typ = (r) => prod(r) === "Pågatåg" ? '<span class="typ typ-p">Pågatåg</span>' : '<span class="typ typ-o">Öresundståg</span>';
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const orsaker = (r) => (r.avvikelser || []).filter((a) => !INTE_ORSAK.has(a));
-function ersattningCell(r) {
-  if (!r.ersattning) return "–";
-  const hur = r.installt ? "inställt" : `${r.forsening_min} min sent`;
-  const etikett = `Ansök om ersättning (${r.ersattning}) för ${prod(r)} ${r.tag}, ${r.fran} till ${r.till}, ${dagLang(r.datum)}, ${hur}. Öppnas i ny flik.`;
-  return `<a class="apply" href="${ANSOKAN_URL}" target="_blank" rel="noopener" aria-label="${esc(etikett)}">${esc(r.ersattning)}</a>`;
-}
 
 /* ---------- filter ---------- */
+const valdResa = () => (document.querySelector('input[name="resa"]:checked') || {}).value || "";
 function datumIntervall() {
   const v = $("dagar").value, idag = idagISO();
   if (v === "idag") return [idag, idag];
@@ -236,17 +304,12 @@ function datumIntervall() {
   if (v === "alla") return [null, null];
   return [flyttaDag(idag, -(+v - 1)), idag];
 }
-function periodText() {
-  const v = $("dagar").value;
-  if (v === "valj") return dagText($("valj-dag").value);
-  return $("dagar").selectedOptions[0].textContent;
-}
-function filtrera() {
-  const [p, rf, rt] = ($("riktning").value || "||").split("|");
+const periodText = () => ($("dagar").value === "valj" ? dagText($("valj-dag").value) : $("dagar").selectedOptions[0].textContent);
+function filtrera(utanErsattning) {
+  const [rf, rt] = valdResa() ? valdResa().split("|") : [];
   const [fran, till] = datumIntervall();
-  const period = $("period").value, tag = $("tag").value.trim(), bara = $("ersattning").checked;
+  const period = $("period").value, tag = $("tag").value.trim(), bara = !utanErsattning && $("ersattning").checked;
   return DATA.filter((r) =>
-    (!p || prod(r) === p) &&
     (!rf || (r.fran === rf && r.till === rt)) &&
     (!period || (period === "morgon" ? r.planerad_avgang < "12:00" : r.planerad_avgang >= "12:00")) &&
     (!fran || r.datum >= fran) && (!till || r.datum <= till) &&
@@ -254,46 +317,153 @@ function filtrera() {
     (!bara || r.ersattning));
 }
 
+/* ---------- en tur ---------- */
+function turHTML(r) {
+  const sent = r.faktisk_ankomst ? minuter(r.faktisk_ankomst) - minuter(r.planerad_ankomst) : 0;
+  const avvik = sent >= 2;   // visa faktisk ankomst bara när tåget kom minst 2 min sent
+  const tid = `<b>${r.planerad_avgang}</b> <span class="ank">→ ${avvik ? `<s>${r.planerad_ankomst}</s>` : r.planerad_ankomst}</span>`
+    + (avvik ? `<span class="kom${sent <= 5 ? " lite" : ""}">kom ${r.faktisk_ankomst}</span>` : "");
+  const tagText = `<span>${esc(prod(r))} ${esc(r.tag)}</span>`;
+  const ors = orsaker(r).map(esc).join(", ");
+  let alt = "";
+  if (r.installt) {
+    alt = r.alternativ
+      ? `<div class="alt">Nästa tåg ${esc(r.alternativ.tag)} kom fram ${esc(r.alternativ.ankomst)} <b>(+${r.beraknad_forsening_min} min)</b></div>`
+      : `<div class="alt meta">Ersättningen beror på när nästa tåg kommer fram</div>`;
+  }
+  let knapp = "";
+  if (r.ersattning) {
+    const kanske = r.ersattning === "Möjlig";
+    const hur = r.installt ? (r.beraknad_forsening_min != null ? `inställt, ca ${r.beraknad_forsening_min} min sent med nästa tåg` : "inställt") : `${r.forsening_min} min sent`;
+    const etikett = `Ansök om ersättning${kanske ? "" : " (" + r.ersattning + ")"} för ${prod(r)} ${r.tag}, ${r.fran} till ${r.till}, ${dagLang(r.datum)}, ${hur}`;
+    knapp = `<button class="ansok${kanske ? " kanske" : ""}" data-id="${esc(r.id)}" aria-label="${esc(etikett)}">${kanske ? "Kanske ersättning" : "Ansök " + esc(r.ersattning)}</button>`;
+  }
+  return `<li class="tur${r.ersattning ? " problem" : ""}">
+    <div class="tid">${tid}</div>
+    <div class="info"><div class="strk">${kort(r.fran)} → ${kort(r.till)}</div><div class="meta forst">${tagText}</div>${ors ? `<div class="meta">${ors}</div>` : ""}${alt}</div>
+    <div class="status">${badge(r)}${knapp}</div>
+  </li>`;
+}
+
 /* ---------- rita ---------- */
 function rita() {
   $("valj-dag-ruta").hidden = $("dagar").value !== "valj";
+  if ($("dagar").value === "valj") $("fler").open = true;
   const rader = filtrera();
-  const sena = rader.filter((r) => !r.installt && r.forsening_min != null && r.forsening_min >= 20).length;
-  const inst = rader.filter((r) => r.installt).length;
-  const n = rader.length;
-  $("sammanfattning").innerHTML = n
-    ? `<b>${esc(periodText())}:</b> ${n} ${n === 1 ? "avgång" : "avgångar"} · <b>${sena}</b> minst 20 min ${sena === 1 ? "sen" : "sena"} · <b>${inst}</b> ${inst === 1 ? "inställd" : "inställda"}`
-    : `<b>${esc(periodText())}:</b> inga avgångar`;
+  const allaUtan = filtrera(true);
+  const antalErs = allaUtan.filter((r) => r.ersattning).length;
+  $("antal-ers").textContent = `(${antalErs})`;
 
-  if (!n) {
+  const resa = valdResa(), resaText = resa ? resa.split("|").map(kort).join(" → ") : "";
+  const nSen = rader.filter(sen).length, nInst = rader.filter((r) => r.installt).length;
+  $("sammanfattning").innerHTML = `<b>${esc(periodText())}${resaText ? ", " + esc(resaText) : ""}:</b> `
+    + (rader.length ? `${plural(rader.length, "avgång", "avgångar")} · <b>${nSen}</b> minst 20 min ${nSen === 1 ? "sen" : "sena"} · <b>${nInst}</b> ${nInst === 1 ? "inställd" : "inställda"}` : "inga avgångar");
+
+  if (!rader.length) {
     const tom = $("dagar").value === "idag" && !$("tag").value && !$("ersattning").checked
       ? "Inga avgångar har kommit fram än idag. Sidan uppdateras varje timme från kl. 07."
-      : "Inga avgångar matchar urvalet.";
-    $("rader").innerHTML = `<tr><td colspan="8" class="empty">${tom}</td></tr>`; return;
+      : $("ersattning").checked ? "Inga avgångar med rätt till ersättning i urvalet. Skönt!" : "Inga avgångar matchar urvalet.";
+    $("lista").innerHTML = `<div class="empty">${tom}</div>`; return;
   }
-  $("rader").innerHTML = rader.map((r) => `
-    <tr>
-      <td data-l="Dag">${dagText(r.datum)}</td>
-      <td data-l="Tåg"><span>${typ(r)} ${esc(r.tag)}</span></td>
-      <td data-l="Sträcka">${kort(r.fran)} → ${kort(r.till)}</td>
-      <td data-l="Avgång">${tidcell(r.planerad_avgang, r.faktisk_avgang)}</td>
-      <td data-l="Ankomst">${tidcell(r.planerad_ankomst, r.faktisk_ankomst)}</td>
-      <td data-l="Försening">${badgeForsening(r)}</td>
-      <td data-l="Ersättning">${ersattningCell(r)}</td>
-      <td data-l="Orsak" class="dev">${orsaker(r).map(esc).join(", ")}</td>
-    </tr>`).join("");
+  RADER = Object.fromEntries(rader.map((r) => [r.id, r]));
+  const perDag = new Map();
+  rader.forEach((r) => { if (!perDag.has(r.datum)) perDag.set(r.datum, []); perDag.get(r.datum).push(r); });
+  $("lista").innerHTML = [...perDag.keys()].sort().reverse().map((d) => {
+    const tur = perDag.get(d).sort((a, b) => a.planerad_avgang.localeCompare(b.planerad_avgang) || a.fran.localeCompare(b.fran));
+    const s = tur.filter(sen).length, i = tur.filter((r) => r.installt).length;
+    const rubrik = dagText(d), extra = ["Idag", "Igår"].includes(rubrik) ? dagLang(d) : "";
+    const sum = [plural(tur.length, "avgång", "avgångar"), s ? `${s} ${s === 1 ? "sen" : "sena"}` : "", i ? `${i} ${i === 1 ? "inställd" : "inställda"}` : ""].filter(Boolean).join(" · ");
+    return `<section class="dag" aria-labelledby="d-${d}">
+      <div class="dag-topp"><h2 id="d-${d}">${rubrik}${extra ? `<span>${extra}</span>` : ""}</h2><span class="dag-sum">${sum}</span></div>
+      <ul class="lista${resa ? " en-resa" : ""}">${tur.map(turHTML).join("")}</ul></section>`;
+  }).join("");
 }
 
+/* ---------- din resa ---------- */
+function initResa() {
+  const sparad = lagring.hamta(NYCKEL_RESA);
+  if (sparad !== null) {
+    const inp = document.querySelector(`input[name="resa"][value="${CSS.escape(sparad)}"]`);
+    if (inp) inp.checked = true;
+  } else {
+    $("resa-kort").classList.add("ny");
+    $("resa-rubrik").textContent = "Välj din resa";
+    $("resa-hint").textContent = "Sidan kommer ihåg ditt val nästa gång du är här.";
+  }
+  document.querySelectorAll('input[name="resa"]').forEach((inp) => inp.addEventListener("change", () => {
+    const ok = lagring.spara(NYCKEL_RESA, inp.value);
+    $("resa-kort").classList.remove("ny");
+    $("resa-rubrik").textContent = "Din resa";
+    $("resa-hint").textContent = ok ? "Sparat i den här webbläsaren" : "Kunde inte sparas i den här webbläsaren";
+    rita();
+  }));
+}
+
+/* ---------- dialog: ansökningshjälp ---------- */
+let senastKnapp = null;
+function uppgifter(r) {
+  const u = [
+    ["Datum", datumHelt(r.datum)],
+    ["Sträcka", `${r.fran} → ${r.till}`],
+    ["Tåg", `${prod(r)} ${r.tag}`],
+    ["Planerad avgång", r.planerad_avgang],
+    ["Planerad ankomst", r.planerad_ankomst],
+  ];
+  if (r.installt) {
+    u.push(["Status", "Inställt"]);
+    if (r.alternativ) {
+      u.push(["Nästa tåg", `${r.alternativ.produkt} ${r.alternativ.tag}, avgång ${r.alternativ.avgang}`]);
+      u.push(["Framme", `${r.alternativ.ankomst} (${r.beraknad_forsening_min} min sent)`]);
+    }
+  } else {
+    u.push(["Faktisk ankomst", r.faktisk_ankomst || "–"]);
+    u.push(["Försening", `${r.forsening_min} min`]);
+  }
+  const o = orsaker(r); if (o.length) u.push(["Orsak", o.join(", ")]);
+  return u;
+}
+function oppnaDialog(r, knapp) {
+  senastKnapp = knapp;
+  const kanske = r.ersattning === "Möjlig";
+  $("dlg-lead").innerHTML = kanske
+    ? "Tåget ställdes in. Hur mycket du kan få beror på när du kom fram med nästa tåg – sidan räknar ut det när nästa tåg har kommit fram."
+    : r.installt
+      ? `Tåget ställdes in och nästa tåg kom fram ${r.beraknad_forsening_min} min efter din planerade ankomst. Du kan ha rätt till <b>${esc(r.ersattning)}</b> av biljettpriset.`
+      : `Tåget kom fram ${r.forsening_min} min sent. Du kan ha rätt till <b>${esc(r.ersattning)}</b> av biljettpriset.`;
+  $("dlg-uppg").innerHTML = uppgifter(r).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+  $("dlg-kopierat").textContent = "";
+  $("dlg-kopiera").onclick = () => kopiera(r);
+  $("dlg").showModal();
+}
+async function kopiera(r) {
+  const text = ["Förseningsersättning – underlag", ...uppgifter(r).map(([k, v]) => `${k}: ${v}`), `Källa: Trafikverkets öppna data via ${SIDA}`].join("\n");
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {
+    const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+    $("dlg").appendChild(ta); ta.select(); try { ok = document.execCommand("copy"); } catch {} ta.remove();
+  }
+  $("dlg-kopierat").textContent = ok ? "✓ Kopierat" : "Kunde inte kopiera – markera texten ovan";
+}
+$("dlg-stang").addEventListener("click", () => $("dlg").close());
+$("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
+$("dlg").addEventListener("close", () => { if (senastKnapp && document.contains(senastKnapp)) senastKnapp.focus(); });
+$("lista").addEventListener("click", (e) => {
+  const b = e.target.closest("button.ansok"); if (!b) return;
+  const r = RADER[b.dataset.id]; if (r) oppnaDialog(r, b);
+});
+
+/* ---------- färskhet ---------- */
 function visaFarskhet(status) {
   if (!status || !status.uppdaterad) return;
   const t = new Date(status.uppdaterad);
   const klocka = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" }).format(t);
   const dag = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(t);
-  const timmar = (Date.now() - t) / 36e5;
   $("farsk").textContent = `Uppdaterad ${dag === idagISO() ? "" : dagText(dag).toLowerCase() + " "}${klocka} · varje timme kl. 07–21`;
-  $("farsk").classList.toggle("gammal", timmar > 14);
+  $("farsk").classList.toggle("gammal", (Date.now() - t) / 36e5 > 14);
 }
 
+/* ---------- start ---------- */
+initResa();
 Promise.all([
   fetch("data/forseningar.json", { cache: "no-store" }).then((r) => r.json()),
   fetch("data/status.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
@@ -303,9 +473,9 @@ Promise.all([
   $("valj-dag").innerHTML = datum.map((x) => `<option value="${x}">${dagText(x)}</option>`).join("");
   visaFarskhet(status);
   rita();
-}).catch(() => { $("rader").innerHTML = '<tr><td colspan="8" class="empty">Kunde inte läsa datan. Försök igen om en stund.</td></tr>'; });
+}).catch(() => { $("lista").innerHTML = '<div class="empty">Kunde inte läsa datan. Försök igen om en stund.</div>'; });
 
-["riktning", "dagar", "valj-dag", "period", "tag", "ersattning"].forEach((id) => $(id).addEventListener("input", rita));
+["dagar", "valj-dag", "period", "tag", "ersattning"].forEach((id) => $(id).addEventListener("input", rita));
 </script>
 </body>
 </html>

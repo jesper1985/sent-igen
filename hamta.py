@@ -113,10 +113,11 @@ def i_tidsfonster(t: datetime) -> bool:
 
 
 def ersattning(forsening, installt):
-    """Skånetrafikens prisavdrag: 50 % vid 20–39 min, 75 % vid 40–59, 100 % vid 60+."""
-    if installt:
-        return "Möjlig"   # nivån beror på när resenären kom fram med nästa tåg
+    """Skånetrafikens prisavdrag: 50 % vid 20–39 min, 75 % vid 40–59, 100 % vid 60+.
+    För inställda tåg är forsening den beräknade förseningen med nästa tåg."""
     if forsening is None:
+        return "Möjlig" if installt else None   # inställt men nästa tåg inte framme än
+    if installt and forsening < 20:
         return None
     if forsening >= 60:
         return "100 %"
@@ -135,6 +136,40 @@ def avvikelser(*annonser):
             if t and t not in texter:
                 texter.append(t)
     return texter
+
+
+# Tåg som gäller på Skånetrafikens biljetter och kan vara alternativ när ett tåg ställs in
+ALTERNATIV_PRODUKTER = ("Öresundståg", "Pågatåg")
+
+
+def hitta_alternativ(index: dict, fran: str, till: str, efter: datetime, utom: str):
+    """Nästa tåg som faktiskt gick fran → till för den som stod på perrongen vid 'efter'.
+    Returnerar det som kom fram tidigast, eller None om inget hunnit fram än."""
+    bast = None
+    for (tagnr, _), h in index.items():
+        if tagnr == utom:
+            continue
+        avg, ank = h.get((fran, "Avgang")), h.get((till, "Ankomst"))
+        if not avg or not ank or avg.get("Canceled") or ank.get("Canceled"):
+            continue
+        if not any(ar_produkt(avg, p) for p in ALTERNATIV_PRODUKTER):
+            continue
+        plan_avg, plan_ank = tid(avg["AdvertisedTimeAtLocation"]), tid(ank["AdvertisedTimeAtLocation"])
+        if plan_ank <= plan_avg:
+            continue
+        gick = tid(avg.get("TimeAtLocation")) or plan_avg
+        if gick < efter or plan_avg > efter + timedelta(hours=3):
+            continue
+        kom = tid(ank.get("TimeAtLocation"))
+        if not kom:
+            continue
+        if bast is None or kom < bast[0]:
+            bast = (kom, tagnr, avg, plan_avg)
+    if not bast:
+        return None
+    kom, tagnr, avg, plan_avg = bast
+    return {"tag": tagnr, "produkt": next((p for p in ALTERNATIV_PRODUKTER if ar_produkt(avg, p)), ""),
+            "avgang": plan_avg.strftime("%H:%M"), "ankomst": kom.strftime("%H:%M"), "_kom": kom}
 
 
 def bearbeta(annonser: list[dict], dag: date) -> list[dict]:
@@ -169,6 +204,13 @@ def bearbeta(annonser: list[dict], dag: date) -> list[dict]:
             if faktisk_ank and not installt:
                 forsening = int((faktisk_ank - plan_ank).total_seconds() // 60)
 
+            # Inställt: räkna förseningen med nästa tåg som faktiskt gick samma sträcka
+            alternativ, beraknad = None, None
+            if installt:
+                alternativ = hitta_alternativ(index, fran, till, plan_avg, tagnr)
+                if alternativ:
+                    beraknad = max(0, int((alternativ.pop("_kom") - plan_ank).total_seconds() // 60))
+
             if installt:
                 status = "inställt"
             elif forsening is None:
@@ -190,8 +232,10 @@ def bearbeta(annonser: list[dict], dag: date) -> list[dict]:
                 "forsening_min": forsening,
                 "installt": installt,
                 "status": status,
-                "ersattning": ersattning(forsening, installt),
+                "ersattning": ersattning(beraknad if installt else forsening, installt),
                 "avvikelser": avvikelser(avg, ank),
+                "alternativ": alternativ,                  # nästa tåg vid inställt
+                "beraknad_forsening_min": beraknad,        # försening med det tåget
             })
     return sorted(resor, key=lambda r: (r["fran"], r["planerad_avgang"]))
 
