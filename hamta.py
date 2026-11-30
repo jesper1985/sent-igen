@@ -1,223 +1,40 @@
-#!/usr/bin/env python3
-"""
-Hämtar tåg från Trafikverkets öppna API för linjerna i LINJER nedan
-(Öresundståg Helsingborg C–Malmö C och genomgående Pågatåg Ystad–Helsingborg C),
-räknar ut förseningen vid ankomst och sparar resultatet i data/forseningar.json.
+name: Hämta förseningar
 
-Användning:
-    TRAFIKVERKET_API_KEY=din-nyckel python3 hamta.py                 # idag
-    TRAFIKVERKET_API_KEY=din-nyckel python3 hamta.py 2026-11-28      # ett visst datum
-    TRAFIKVERKET_API_KEY=din-nyckel python3 hamta.py --dagar 3       # idag + 2 dagar bakåt
-    python3 hamta.py 2026-11-30 --mock exempel/svar.json             # testa utan API
+on:
+  schedule:
+    - cron: "40 20 * * *"
+  workflow_dispatch:
+    inputs:
+      datum:
+        description: "Datum (ÅÅÅÅ-MM-DD), tomt = idag"
+        required: false
+      dagar:
+        description: "Antal dagar bakåt (inklusive datum)"
+        required: false
+        default: "2"
 
-Bara Pythons standardbibliotek används, inga paket behöver installeras.
-"""
-import argparse
-import json
-import os
-import sys
-import urllib.request
-from datetime import date, datetime, time, timedelta
-from pathlib import Path
-from zoneinfo import ZoneInfo
+permissions:
+  contents: write
 
-# ---------------------------------------------------------------- inställningar
-API_URL = "https://api.trafikinfo.trafikverket.se/v2/data.json"
-TZ = ZoneInfo("Europe/Stockholm")
+jobs:
+  hamta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-# Trafikverkets stationssignaturer
-STATIONER = {"Hb": "Helsingborg C", "M": "Malmö C", "Y": "Ystad"}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-# Linjer som bevakas. Båda riktningarna tas med automatiskt.
-# Bara tåg som går hela sträckan utan byte (samma tågnummer) räknas.
-LINJER = [
-    {"produkt": "Öresundståg", "stationer": ("Hb", "M")},
-    {"produkt": "Pågatåg",     "stationer": ("Y", "Hb")},
-]
+      - name: Hämta från Trafikverket
+        env:
+          TRAFIKVERKET_API_KEY: ${{ secrets.TRAFIKVERKET_API_KEY }}
+        run: python hamta.py ${{ github.event.inputs.datum }} --dagar ${{ github.event.inputs.dagar || '2' }}
 
-# Tidsfönster för AVGÅNG från startstationen (lokal tid, båda gränserna inkluderade)
-TIDSFONSTER = [(time(7, 0), time(10, 0)), (time(15, 0), time(19, 0))]
-
-DATAFIL = Path(__file__).parent / "data" / "forseningar.json"
-
-
-# ---------------------------------------------------------------- API
-def bygg_fraga(nyckel: str, dag: date) -> str:
-    """XML-fråga: alla annonserade tåghändelser på de bevakade stationerna under dagen."""
-    start = datetime.combine(dag, time(5, 0), TZ).isoformat(timespec="milliseconds")
-    slut = datetime.combine(dag, time(23, 0), TZ).isoformat(timespec="milliseconds")
-    falt = [
-        "AdvertisedTrainIdent", "ActivityType", "LocationSignature",
-        "AdvertisedTimeAtLocation", "EstimatedTimeAtLocation", "TimeAtLocation",
-        "Canceled", "Deviation", "ProductInformation", "ScheduledDepartureDateTime",
-        "ToLocation",
-    ]
-    include = "".join(f"<INCLUDE>{f}</INCLUDE>" for f in falt)
-    signaturer = sorted({s for l in LINJER for s in l["stationer"]})
-    stationsfilter = "".join(f'<EQ name="LocationSignature" value="{s}" />' for s in signaturer)
-    return f"""<REQUEST>
-  <LOGIN authenticationkey="{nyckel}" />
-  <QUERY objecttype="TrainAnnouncement" schemaversion="1.9" orderby="AdvertisedTimeAtLocation">
-    <FILTER>
-      <AND>
-        <OR>{stationsfilter}</OR>
-        <EQ name="Advertised" value="true" />
-        <GT name="AdvertisedTimeAtLocation" value="{start}" />
-        <LT name="AdvertisedTimeAtLocation" value="{slut}" />
-      </AND>
-    </FILTER>
-    {include}
-  </QUERY>
-</REQUEST>"""
-
-
-def hamta_fran_api(nyckel: str, dag: date) -> list[dict]:
-    req = urllib.request.Request(
-        API_URL,
-        data=bygg_fraga(nyckel, dag).encode("utf-8"),
-        headers={"Content-Type": "text/xml; charset=utf-8"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=60) as svar:
-        data = json.load(svar)
-    return data["RESPONSE"]["RESULT"][0].get("TrainAnnouncement", [])
-
-
-# ---------------------------------------------------------------- bearbetning
-def tid(s):
-    return datetime.fromisoformat(s).astimezone(TZ) if s else None
-
-
-def ar_produkt(a: dict, produkt: str) -> bool:
-    return any(produkt.lower() in (p.get("Description") or "").lower()
-               for p in (a or {}).get("ProductInformation") or [])
-
-
-def i_tidsfonster(t: datetime) -> bool:
-    k = t.time()
-    return any(fran <= k <= till for fran, till in TIDSFONSTER)
-
-
-def ersattning(forsening, installt):
-    """Skånetrafikens prisavdrag: 50 % vid 20–39 min, 75 % vid 40–59, 100 % vid 60+."""
-    if installt:
-        return "Möjlig"   # nivån beror på när resenären kom fram med nästa tåg
-    if forsening is None:
-        return None
-    if forsening >= 60:
-        return "100 %"
-    if forsening >= 40:
-        return "75 %"
-    if forsening >= 20:
-        return "50 %"
-    return None
-
-
-def avvikelser(*annonser):
-    texter = []
-    for a in annonser:
-        for d in (a or {}).get("Deviation") or []:
-            t = d.get("Description") if isinstance(d, dict) else d  # äldre schema: strängar
-            if t and t not in texter:
-                texter.append(t)
-    return texter
-
-
-def bearbeta(annonser: list[dict], dag: date) -> list[dict]:
-    """Paret ihop avgång vid startstation med ankomst vid slutstation för varje tåg."""
-    # index[(tågnr, avgångsdatum)][(station, aktivitet)] = annons
-    index: dict = {}
-    for a in annonser:
-        nyckel = (a["AdvertisedTrainIdent"], a.get("ScheduledDepartureDateTime", "")[:10])
-        index.setdefault(nyckel, {})[(a["LocationSignature"], a["ActivityType"])] = a
-
-    # varje linje i båda riktningarna: (linje, från, till)
-    riktningar = [(l, f, t) for l in LINJER for f, t in (l["stationer"], l["stationer"][::-1])]
-
-    resor = []
-    for (tagnr, _), h in index.items():
-        for linje, fran, till in riktningar:
-            avg = h.get((fran, "Avgang"))
-            ank = h.get((till, "Ankomst"))
-            if not avg or not ank or not ar_produkt(avg, linje["produkt"]):
-                continue
-            plan_avg, plan_ank = tid(avg["AdvertisedTimeAtLocation"]), tid(ank["AdvertisedTimeAtLocation"])
-            if plan_ank <= plan_avg:          # fel riktning
-                continue
-            if plan_avg.date() != dag or not i_tidsfonster(plan_avg):
-                continue
-
-            faktisk_avg, faktisk_ank = tid(avg.get("TimeAtLocation")), tid(ank.get("TimeAtLocation"))
-            installt = bool(avg.get("Canceled") or ank.get("Canceled"))
-            forsening = None
-            if faktisk_ank and not installt:
-                forsening = int((faktisk_ank - plan_ank).total_seconds() // 60)
-
-            if installt:
-                status = "inställt"
-            elif forsening is None:
-                status = "uppgift saknas"
-            else:
-                status = "ankommet"
-
-            resor.append({
-                "id": f"{dag.isoformat()}_{tagnr}_{fran}-{till}",
-                "datum": dag.isoformat(),
-                "produkt": linje["produkt"],
-                "tag": tagnr,
-                "fran": STATIONER[fran],
-                "till": STATIONER[till],
-                "planerad_avgang": plan_avg.strftime("%H:%M"),
-                "faktisk_avgang": faktisk_avg.strftime("%H:%M") if faktisk_avg else None,
-                "planerad_ankomst": plan_ank.strftime("%H:%M"),
-                "faktisk_ankomst": faktisk_ank.strftime("%H:%M") if faktisk_ank else None,
-                "forsening_min": forsening,
-                "installt": installt,
-                "status": status,
-                "ersattning": ersattning(forsening, installt),
-                "avvikelser": avvikelser(avg, ank),
-            })
-    return sorted(resor, key=lambda r: (r["fran"], r["planerad_avgang"]))
-
-
-# ---------------------------------------------------------------- lagring
-def spara(nya: list[dict]) -> tuple[int, int]:
-    DATAFIL.parent.mkdir(parents=True, exist_ok=True)
-    befintliga = json.loads(DATAFIL.read_text("utf-8")) if DATAFIL.exists() else []
-    alla = {r["id"]: r for r in befintliga}
-    tillagda = sum(1 for r in nya if r["id"] not in alla)
-    for r in nya:
-        alla[r["id"]] = r          # nyare körning skriver över (t.ex. senare ankomsttid)
-    lista = sorted(alla.values(), key=lambda r: (r["datum"], r["planerad_avgang"]), reverse=True)
-    DATAFIL.write_text(json.dumps(lista, ensure_ascii=False, indent=1), "utf-8")
-    return tillagda, len(lista)
-
-
-def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("datum", nargs="?", help="ÅÅÅÅ-MM-DD (standard: idag)")
-    p.add_argument("--dagar", type=int, default=1, help="antal dagar bakåt från datum, inklusive datum")
-    p.add_argument("--mock", help="läs API-svar från fil i stället för att anropa Trafikverket")
-    args = p.parse_args()
-
-    slutdag = date.fromisoformat(args.datum) if args.datum else datetime.now(TZ).date()
-    nyckel = os.environ.get("TRAFIKVERKET_API_KEY")
-    if not args.mock and not nyckel:
-        sys.exit("Sätt miljövariabeln TRAFIKVERKET_API_KEY (eller använd --mock).")
-
-    for i in range(args.dagar - 1, -1, -1):
-        dag = slutdag - timedelta(days=i)
-        if args.mock:
-            data = json.loads(Path(args.mock).read_text("utf-8"))
-            annonser = data["RESPONSE"]["RESULT"][0].get("TrainAnnouncement", [])
-        else:
-            annonser = hamta_fran_api(nyckel, dag)
-        resor = bearbeta(annonser, dag)
-        tillagda, totalt = spara(resor)
-        sena = sum(1 for r in resor if r["ersattning"])
-        print(f"{dag}: {len(annonser)} annonser → {len(resor)} resor "
-              f"({sena} med möjlig ersättning), {tillagda} nya. Totalt i databasen: {totalt}")
-
-
-if __name__ == "__main__":
-    main()
+      - name: Spara data i repot
+        run: |
+          git config user.name "forseningsbot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/forseningar.json
+          git diff --cached --quiet || git commit -m "Data $(date -u +%F)"
+          git push
