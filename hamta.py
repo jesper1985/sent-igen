@@ -28,12 +28,12 @@ API_URL = "https://api.trafikinfo.trafikverket.se/v2/data.json"
 TZ = ZoneInfo("Europe/Stockholm")
 
 # Trafikverkets stationssignaturer
-STATIONER = {"Hb": "Helsingborg C", "M": "Malmö C", "Y": "Ystad"}
+STATIONER = {"Hb": "Helsingborg C", "Mc": "Malmö C", "Y": "Ystad"}
 
 # Linjer som bevakas. Båda riktningarna tas med automatiskt.
 # Bara tåg som går hela sträckan utan byte (samma tågnummer) räknas.
 LINJER = [
-    {"produkt": "Öresundståg", "stationer": ("Hb", "M")},
+    {"produkt": "Öresundståg", "stationer": ("Hb", "Mc")},
     {"produkt": "Pågatåg",     "stationer": ("Y", "Hb")},
 ]
 
