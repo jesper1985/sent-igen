@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Statistik – Sent igen?</title>
 <meta name="description" content="Punktlighet, förseningar och inställda tåg för Öresundståg Helsingborg–Malmö och Pågatåg Ystad–Helsingborg i rusningstid.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b4f6c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:site_name" content="Sent igen?">
+<meta property="og:title" content="Sent igen? – hur punktliga är tågen?">
+<meta property="og:description" content="Punktlighet, förseningar och inställda tåg för Öresundståg Helsingborg–Malmö och Pågatåg Ystad–Helsingborg i rusningstid.">
+<meta property="og:url" content="https://jesper1985.github.io/sent-igen/statistik.html">
+<meta property="og:image" content="https://jesper1985.github.io/sent-igen/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     --bg: #f6f4ef; --card: #ffffff; --ink: #1d2433; --muted: #5d6677; --line: #e3dfd6;
@@ -27,6 +40,7 @@
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; }
   .filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .9rem; }
   label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .25rem; text-transform: uppercase; letter-spacing: .04em; }
+  select:focus-visible, a:focus-visible, .hit:focus-visible { outline: 3px solid #f2a600; outline-offset: 2px; }
   select { width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
   .tiles { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: .9rem; margin: 1rem 0; }
   .tile .k { color: var(--muted); font-size: .9rem; }
@@ -77,9 +91,9 @@
 <body>
 <header>
   <div class="wrap">
-    <nav><a href="index.html">Avgångar</a><a href="statistik.html" class="aktiv">Statistik</a></nav>
+    <nav aria-label="Huvudmeny"><a href="index.html">Avgångar</a><a href="statistik.html" class="aktiv" aria-current="page">Statistik</a></nav>
     <h1>Statistik</h1>
-    <p>Hur går det egentligen för tågen i rusningstid? Punktlighet, förseningar och inställda avgångar, uppdaterat varje kväll.</p>
+    <p>Hur går det egentligen för tågen i rusningstid? Punktlighet, förseningar och inställda avgångar, uppdaterat varje timme.</p>
   </div>
 </header>
 
@@ -121,7 +135,7 @@
   </section>
 
   <section class="tiles" aria-label="Nyckeltal">
-    <div class="card tile hero"><div class="k">I tid</div><div class="v" id="t-itid">–</div><div class="sub">under 5 min sena vid ankomst</div></div>
+    <div class="card tile hero"><div class="k">I tid</div><div class="v" id="t-itid">–</div><div class="sub">högst 5 min sena (branschmåttet RT+5)</div></div>
     <div class="card tile"><div class="k">Avgångar</div><div class="v" id="t-antal">–</div><div class="sub" id="t-period"></div></div>
     <div class="card tile"><div class="k">20 min sena eller mer</div><div class="v" id="t-sena">–</div><div class="sub">ger rätt till ersättning</div></div>
     <div class="card tile"><div class="k">Inställda</div><div class="v" id="t-inst">–</div><div class="sub" id="t-instp"></div></div>
@@ -138,13 +152,13 @@
   <div class="grid2">
     <section class="card">
       <h2>Andel i tid per tågtyp</h2>
-      <p class="desc">Andel avgångar per dag som kom fram mindre än 5 min sent.</p>
+      <p class="desc">Andel avgångar per dag som kom fram högst 5 min sent.</p>
       <div class="legend" id="leg-linje"></div>
       <div class="chart" id="c-linje"></div>
     </section>
     <section class="card">
       <h2>När går det sämst?</h2>
-      <p class="desc">Andel avgångar per avgångstimme som var minst 5 min sena eller inställda.</p>
+      <p class="desc">Andel avgångar per avgångstimme som var mer än 5 min sena eller inställda.</p>
       <div class="chart" id="c-timme"></div>
     </section>
   </div>
@@ -152,7 +166,7 @@
   <div class="grid2">
     <section class="card">
       <h2>Vanligaste orsakerna</h2>
-      <p class="desc">Orsaker som Trafikverket angett för avgångar som var minst 5 min sena eller inställda.</p>
+      <p class="desc">Orsaker som Trafikverket angett för avgångar som var mer än 5 min sena eller inställda.</p>
       <div class="chart" id="c-orsak"></div>
     </section>
     <section class="card">
@@ -168,11 +182,11 @@
     <div class="tablewrap" id="t-vecka"></div>
   </section>
 
-  <p class="note">Statistiken bygger på Trafikverkets uppgifter om faktisk ankomsttid vid slutstationen, för avgångar 07–10 och 15–19. Pågatåg räknas bara när tåget går hela vägen Ystad–Helsingborg utan byte. Avgångar där Trafikverket inte rapporterat någon ankomsttid räknas som avgångar, men inte i andelen i tid eller snittförseningen.</p>
+  <p class="note">Statistiken bygger på Trafikverkets uppgifter om faktisk ankomsttid vid slutstationen, för avgångar 07–10 och 15–19. "I tid" följer järnvägsbranschens mått RT+5: tåget kom fram högst 5 minuter efter tidtabellen. Inställda tåg räknas inte in i andelen i tid, precis som i Trafikverkets statistik, utan redovisas för sig. Pågatåg räknas bara när tåget går hela vägen Ystad–Helsingborg utan byte. Avgångar där Trafikverket inte rapporterat någon ankomsttid räknas som avgångar, men inte i andelen i tid eller snittförseningen.</p>
 </main>
 
 <footer>
-  Data: Trafikverkets öppna API (CC0). <span id="uppdaterad"></span><br>
+  Data: Trafikverkets öppna API (CC0). Uppdateras varje timme kl. 07–21. <span id="uppdaterad"></span><br>
   Fristående tjänst – inte kopplad till Skånetrafiken eller Trafikverket.
 </footer>
 
@@ -183,11 +197,13 @@ const $ = (id) => document.getElementById(id);
 const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const NS = "http://www.w3.org/2000/svg";
 let DATA = [];
+// Meddelanden från Trafikverket som är information, inte orsaker (samma lista som startsidan)
+const INTE_ORSAK = new Set(["Inställt", "Spårändrat", "Nästa avgång", "Kort tåg", "Åter i trafik", "Ändrad avgångstid", "Ny tid", "Tåget går inte"]);
 
 /* ---------- hjälpare ---------- */
 const UTFALL = [
-  { key: "itid", namn: "I tid (under 5 min)", farg: "--good" },
-  { key: "lite", namn: "5–19 min sent",       farg: "--warning" },
+  { key: "itid", namn: "I tid (högst 5 min)", farg: "--good" },
+  { key: "lite", namn: "6–19 min sent",       farg: "--warning" },
   { key: "sent", namn: "20 min eller mer",     farg: "--serious" },
   { key: "inst", namn: "Inställt",             farg: "--critical" },
 ];
@@ -199,7 +215,7 @@ function utfall(r) {
   if (r.installt) return "inst";
   if (r.forsening_min == null) return null;
   if (r.forsening_min >= 20) return "sent";
-  if (r.forsening_min >= 5) return "lite";
+  if (r.forsening_min > 5) return "lite";      // branschmåttet RT+5: högst 5 min = i tid
   return "itid";
 }
 const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
@@ -438,9 +454,9 @@ function ritaTimme(rader) {
 function ritaOrsak(rader) {
   const box = $("c-orsak"); box.replaceChildren();
   const rakn = new Map();
-  rader.filter((r) => r.installt || (r.forsening_min != null && r.forsening_min >= 5))
+  rader.filter((r) => r.installt || (r.forsening_min != null && r.forsening_min > 5))
     .forEach((r) => (r.avvikelser || []).forEach((a) => {
-      if (["Inställt", "Spårändrat", "Nästa avgång", "Kort tåg", "Åter i trafik"].includes(a)) return;   // information, inte orsak
+      if (INTE_ORSAK.has(a)) return;
       rakn.set(a, (rakn.get(a) || 0) + 1);
     }));
   const top = [...rakn].sort((a, b) => b[1] - a[1]).slice(0, 8);
@@ -496,7 +512,7 @@ function ritaVecka(rader) {
   const grupper = new Map();
   rader.forEach((r) => { const [y, v] = isoVecka(r.datum), k = `${y}-${String(v).padStart(2, "0")}`; if (!grupper.has(k)) grupper.set(k, { y, v, rr: [] }); grupper.get(k).rr.push(r); });
   const lista = [...grupper.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([, g]) => ({ ...g, k: rakna(g.rr) }));
-  tabell($("t-vecka"), [["Vecka"], ["Avgångar", 1], ["I tid", 1], ["5–19 min", 1], ["≥ 20 min", 1], ["Inställda", 1], ["Snitt", 1]], lista, (tr, g) => {
+  tabell($("t-vecka"), [["Vecka"], ["Avgångar", 1], ["I tid", 1], ["6–19 min", 1], ["≥ 20 min", 1], ["Inställda", 1], ["Snitt", 1]], lista, (tr, g) => {
     cell(tr, `v. ${g.v} ${g.y}`); cell(tr, g.k.antal, 1); cell(tr, fmtPct(g.k.andelItid), 1);
     cell(tr, g.k.lite, 1); cell(tr, g.k.sent, 1); cell(tr, g.k.inst, 1); cell(tr, g.k.snitt == null ? "–" : g.k.snitt + " min", 1);
   });

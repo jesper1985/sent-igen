@@ -7,14 +7,14 @@ En liten, gratis webbsida som sparar förseningar och inställda tåg i rusnings
 - **Pågatåg** Ystad ⇄ Helsingborg C (bara genomgående tåg, utan byte i Malmö)
 
 Allt körs gratis på GitHub: en schemalagd körning (GitHub Actions) hämtar data
-varje kväll och sidan visas via GitHub Pages. Ingen server behövs.
+varje timme kl. 07–21 och sidan visas via GitHub Pages. Ingen server behövs.
 
 ```
 hamta.py                     hämtar och räknar ut förseningar (bara Python, inga paket)
 index.html                   startsidan: alla avgångar med filter
 statistik.html               statistiksidan: punktlighet, orsaker, värsta tågen
 data/forseningar.json        databasen (skapas/uppdateras automatiskt)
-.github/workflows/hamta.yml  körs varje kväll kl. 21:40 (22:40 sommartid)
+.github/workflows/hamta.yml  körs varje timme kl. 07–21
 ```
 
 ## Kom igång (ca 20 minuter)
@@ -76,7 +76,7 @@ Om du lägger till en ny linje: lägg också till den i listan "Sträcka" i `ind
 ## Bra att veta
 
 - **Hur långt bakåt?** Trafikverkets API är gjort för aktuell trafik och sparar bara
-  historik en kort tid. Därför körs skriptet varje kväll och sparar allt i `data/`.
+  historik en kort tid. Därför körs skriptet varje timme och sparar allt i `data/`.
   Det är själva poängen med sidan.
 - **Pågatåg Ystad–Helsingborg:** bara tåg som går hela vägen med samma tågnummer räknas.
   Resor med byte i Malmö syns inte. Det går att bygga till, men det är mer komplicerat.

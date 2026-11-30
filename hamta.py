@@ -41,6 +41,7 @@ LINJER = [
 TIDSFONSTER = [(time(7, 0), time(10, 0)), (time(15, 0), time(19, 0))]
 
 DATAFIL = Path(__file__).parent / "data" / "forseningar.json"
+STATUSFIL = Path(__file__).parent / "data" / "status.json"   # när datan senast hämtades
 
 
 # ---------------------------------------------------------------- API
@@ -235,6 +236,8 @@ def main():
         sena = sum(1 for r in resor if r["ersattning"])
         print(f"{dag}: {len(annonser)} annonser → {len(resor)} resor "
               f"({sena} med möjlig ersättning), {tillagda} nya. Totalt i databasen: {totalt}")
+
+    STATUSFIL.write_text(json.dumps({"uppdaterad": datetime.now(TZ).isoformat(timespec="seconds")}), "utf-8")
 
 
 if __name__ == "__main__":

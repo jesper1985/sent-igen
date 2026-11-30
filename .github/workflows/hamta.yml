@@ -2,8 +2,8 @@ name: Hämta förseningar
 
 on:
   schedule:
-    # 20:40 UTC = 21:40 vintertid / 22:40 sommartid – efter sista kvällståget har kommit fram
-    - cron: "40 20 * * *"
+    # Varje timme, minut 7. Tiderna är UTC: 05–20 UTC = 06–21 vintertid / 07–22 sommartid.
+    - cron: "7 5-20 * * *"
   workflow_dispatch:
     inputs:
       datum:
@@ -16,6 +16,11 @@ on:
 
 permissions:
   contents: write
+
+# Två körningar får aldrig gå samtidigt (då krockar de när de sparar)
+concurrency:
+  group: hamta
+  cancel-in-progress: false
 
 jobs:
   hamta:
@@ -36,6 +41,8 @@ jobs:
         run: |
           git config user.name "forseningsbot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/forseningar.json
-          git diff --cached --quiet || git commit -m "Data $(date -u +%F)"
+          git add data/
+          git diff --cached --quiet && exit 0
+          git commit -m "Data $(TZ=Europe/Stockholm date +'%F %H:%M')"
+          git pull --rebase origin main
           git push

@@ -4,12 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sent igen? – Öresundståg och Pågatåg i rusningstid</title>
-<meta name="description" content="Förseningar och inställda tåg Helsingborg–Malmö (Öresundståg) och Ystad–Helsingborg (Pågatåg) i rusningstid. Se om du har rätt till förseningsersättning.">
+<meta name="description" content="Var ditt tåg sent? Se förseningar och inställda tåg Helsingborg–Malmö (Öresundståg) och Ystad–Helsingborg (Pågatåg) i rusningstid, och om du har rätt till ersättning.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b4f6c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="sv_SE">
+<meta property="og:site_name" content="Sent igen?">
+<meta property="og:title" content="Sent igen? – var ditt tåg försenat?">
+<meta property="og:description" content="Förseningar och inställda tåg Helsingborg–Malmö och Ystad–Helsingborg i rusningstid. Se direkt om du har rätt till ersättning. Uppdateras varje timme.">
+<meta property="og:url" content="https://jesper1985.github.io/sent-igen/">
+<meta property="og:image" content="https://jesper1985.github.io/sent-igen/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Sent igen? – förseningskoll för Öresundståg och Pågatåg">
+<meta name="twitter:card" content="summary_large_image">
 <style>
   :root {
     --bg: #f6f4ef; --card: #ffffff; --ink: #1d2433; --muted: #5d6677; --line: #e3dfd6;
-    --brand: #0b4f6c; --brand-2: #20a39e;
-    --ok: #2e7d4f; --warn: #b7791f; --bad: #c0392b; --info: #6b7280;
+    --brand: #0b4f6c;
+    /* badge-text, alla minst 4,5:1 mot sin bakgrund */
+    --ok: #256b42; --warn: #8a5a00; --bad: #b02e22; --info: #565d6b;
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
@@ -24,19 +39,25 @@
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; }
   .filter { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .9rem; align-items: end; }
   label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .25rem; text-transform: uppercase; letter-spacing: .04em; }
-  select, input[type=date], input[type=search] { width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+  select, input[type=search] { width: 100%; padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+  select:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #f2a600; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .check { display: flex; gap: .5rem; align-items: center; font-weight: 600; padding-bottom: .5rem; cursor: pointer;
            text-transform: none; letter-spacing: 0; font-size: .95rem; color: var(--ink); margin: 0; }
   .check input { width: 1.1rem; height: 1.1rem; accent-color: var(--brand); }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .9rem; margin: 1rem 0; }
-  .stat .v { font-size: 1.9rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .stat .k { color: var(--muted); font-size: .9rem; }
+  .lage { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; align-items: baseline; margin: 1rem .2rem .7rem; }
+  .sammanfattning { font-size: 1.02rem; }
+  .sammanfattning b { font-weight: 650; }
+  .farsk { color: var(--muted); font-size: .88rem; display: inline-flex; align-items: center; gap: .4rem; }
+  .farsk::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #0aac23; }
+  .farsk.gammal::before { background: #fbb315; }
   .tablewrap { overflow-x: auto; padding: 0; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   th, td { padding: .6rem .65rem; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
   th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); background: #faf9f6; position: sticky; top: 0; }
   tr:last-child td { border-bottom: 0; }
-  td.dev { white-space: normal; color: var(--muted); font-size: .88rem; min-width: 10rem; }
+  td.dev { white-space: normal; color: var(--muted); font-size: .88rem; min-width: 8rem; }
   .was { color: var(--muted); text-decoration: line-through; margin-right: .3rem; font-size: .9em; }
   .badge { display: inline-block; padding: .12rem .55rem; border-radius: 999px; font-size: .85rem; font-weight: 600; }
   .b-ok { background: #e6f4ec; color: var(--ok); }
@@ -47,11 +68,12 @@
   .typ-o { background: #e2eef3; color: var(--brand); }
   .typ-p { background: #ede7f6; color: #5b3a9b; }
   a.apply { color: var(--brand); font-weight: 600; }
-  .empty { padding: 2rem; text-align: center; color: var(--muted); }
+  .empty { padding: 2rem; text-align: center; color: var(--muted); white-space: normal; }
   h2 { font-size: 1.2rem; margin: 2rem 0 .6rem; }
   .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .9rem; }
   .rules .card b { font-size: 1.4rem; display: block; color: var(--brand); }
   .note { color: var(--muted); font-size: .9rem; }
+  .note a { color: var(--brand); font-weight: 600; }
   @media (max-width: 640px) {
     .check { grid-column: 1 / -1; }
     thead { display: none; }
@@ -62,6 +84,7 @@
     td::before { content: attr(data-l); color: var(--muted); font-size: .85rem; text-align: left; }
     td.dev { min-width: 0; }
     td.dev:empty { display: none; }
+    td.empty { display: block; text-align: center; }
     td.empty::before { content: none; }
   }
   footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 2rem 1rem; }
@@ -70,7 +93,7 @@
 <body>
 <header>
   <div class="wrap">
-    <nav><a href="index.html" class="aktiv">Avgångar</a><a href="statistik.html">Statistik</a></nav>
+    <nav aria-label="Huvudmeny"><a href="index.html" class="aktiv" aria-current="page">Avgångar</a><a href="statistik.html">Statistik</a></nav>
     <h1>Sent igen?</h1>
     <p>Öresundståg Helsingborg ⇄ Malmö och Pågatåg Ystad ⇄ Helsingborg i rusningstid (avgång 07–10 och 15–19). Hitta ditt tåg och se om förseningen kan ge rätt till ersättning från Skånetrafiken.</p>
   </div>
@@ -95,6 +118,21 @@
       </select>
     </div>
     <div>
+      <label for="dagar">Dag</label>
+      <select id="dagar">
+        <option value="idag">Idag</option>
+        <option value="igar">Igår</option>
+        <option value="7" selected>Senaste veckan</option>
+        <option value="30">Senaste månaden</option>
+        <option value="alla">Alla dagar</option>
+        <option value="valj">Välj dag …</option>
+      </select>
+    </div>
+    <div id="valj-dag-ruta" hidden>
+      <label for="valj-dag">Vilken dag</label>
+      <select id="valj-dag"></select>
+    </div>
+    <div>
       <label for="period">Tid på dygnet</label>
       <select id="period">
         <option value="">Morgon och kväll</option>
@@ -102,25 +140,22 @@
         <option value="kvall">Kväll 15–19</option>
       </select>
     </div>
-    <div><label for="fran">Från datum</label><input type="date" id="fran"></div>
-    <div><label for="till">Till datum</label><input type="date" id="till"></div>
-    <div><label for="tag">Tågnummer</label><input type="search" id="tag" placeholder="t.ex. 1016" inputmode="numeric"></div>
+    <div><label for="tag">Tågnummer</label><input type="search" id="tag" placeholder="t.ex. 1016" inputmode="numeric" autocomplete="off"></div>
     <label class="check"><input type="checkbox" id="ersattning"> Endast ersättningsberättigade</label>
   </section>
 
-  <section class="stats" aria-label="Statistik för urvalet">
-    <div class="card stat"><div class="v" id="s-antal">–</div><div class="k">avgångar</div></div>
-    <div class="card stat"><div class="v" id="s-itid">–</div><div class="k">i tid (under 5 min sena)</div></div>
-    <div class="card stat"><div class="v" id="s-sena">–</div><div class="k">20 min sena eller mer</div></div>
-    <div class="card stat"><div class="v" id="s-inst">–</div><div class="k">inställda</div></div>
-  </section>
+  <div class="lage">
+    <div class="sammanfattning" id="sammanfattning" aria-live="polite">Laddar …</div>
+    <div class="farsk" id="farsk"></div>
+  </div>
 
   <section class="card tablewrap">
     <table>
+      <caption class="sr-only">Avgångar som matchar filtret</caption>
       <thead>
-        <tr><th>Datum</th><th>Tåg</th><th>Sträcka</th><th>Avgång</th><th>Ankomst</th><th>Försening</th><th>Ersättning</th><th>Orsak</th></tr>
+        <tr><th>Dag</th><th>Tåg</th><th>Sträcka</th><th>Avgång</th><th>Ankomst</th><th>Försening</th><th>Ersättning</th><th>Orsak</th></tr>
       </thead>
-      <tbody id="rader"><tr><td colspan="8" class="empty">Laddar…</td></tr></tbody>
+      <tbody id="rader"><tr><td colspan="8" class="empty">Laddar …</td></tr></tbody>
     </table>
   </section>
 
@@ -130,11 +165,11 @@
     <div class="card"><b>75 %</b>vid 40–59 minuters försening</div>
     <div class="card"><b>100 %</b>vid 60 minuter eller mer</div>
   </div>
-  <p class="note">Förseningen räknas vid ankomst till <em>din</em> slutdestination, inklusive eventuella byten. Har du periodbiljett gäller särskilda regler. Sidan är en vägledning – Skånetrafiken prövar varje ansökan. <a class="apply" id="ansokan-lank" href="#" target="_blank" rel="noopener">Ansök om förseningsersättning hos Skånetrafiken →</a></p>
+  <p class="note">Förseningen räknas vid ankomst till <em>din</em> slutdestination, inklusive eventuella byten. Har du periodbiljett gäller särskilda regler. Sidan är en vägledning – Skånetrafiken prövar varje ansökan. <a id="ansokan-lank" href="#" target="_blank" rel="noopener">Ansök om förseningsersättning hos Skånetrafiken →</a></p>
 </main>
 
 <footer>
-  Data: Trafikverkets öppna API (CC0). Uppdateras varje kväll. <span id="uppdaterad"></span><br>
+  Data: Trafikverkets öppna API (CC0). Uppdateras varje timme kl. 07–21.<br>
   Fristående tjänst – inte kopplad till Skånetrafiken eller Trafikverket.
 </footer>
 
@@ -142,32 +177,76 @@
 // Byt till den exakta länken till Skånetrafikens ansökningsformulär
 const ANSOKAN_URL = "https://www.skanetrafiken.se/";
 
+// Meddelanden från Trafikverket som är information, inte orsaker
+const INTE_ORSAK = new Set(["Inställt", "Spårändrat", "Nästa avgång", "Kort tåg", "Åter i trafik", "Ändrad avgångstid", "Ny tid", "Tåget går inte"]);
+
 const $ = (id) => document.getElementById(id);
 $("ansokan-lank").href = ANSOKAN_URL;
 let DATA = [];
 
+/* ---------- datum ---------- */
+const MAN = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+const VD = ["sön", "mån", "tis", "ons", "tor", "fre", "lör"];
+const VD_LANG = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
+function idagISO() {   // dagens datum i Sverige, oavsett var läsaren är
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
+}
+function flyttaDag(iso, n) { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+function dagText(iso) {
+  const idag = idagISO();
+  if (iso === idag) return "Idag";
+  if (iso === flyttaDag(idag, -1)) return "Igår";
+  const d = new Date(iso + "T12:00");
+  return `${VD[d.getDay()]} ${d.getDate()} ${MAN[d.getMonth()]}`;
+}
+function dagLang(iso) { const d = new Date(iso + "T12:00"); return `${VD_LANG[d.getDay()]} ${d.getDate()} ${MAN[d.getMonth()]}`; }
+const minuter = (hm) => +hm.slice(0, 2) * 60 + +hm.slice(3, 5);
+
+/* ---------- celler ---------- */
+// Branschmåttet RT+5: högst 5 min sent räknas som i tid
 function badgeForsening(r) {
   if (r.installt) return '<span class="badge b-bad">Inställt</span>';
   if (r.forsening_min == null) return '<span class="badge b-info">Uppgift saknas</span>';
   const m = r.forsening_min;
-  const cls = m >= 20 ? "b-bad" : m >= 5 ? "b-warn" : "b-ok";
+  const cls = m >= 20 ? "b-bad" : m > 5 ? "b-warn" : "b-ok";
   return `<span class="badge ${cls}">${m <= 0 ? "I tid" : "+" + m + " min"}</span>`;
 }
-function tidcell(plan, faktisk) {
-  if (!faktisk || faktisk === plan) return plan;
-  return `<span><span class="was">${plan}</span>${faktisk}</span>`;
+function tidcell(plan, faktisk) {   // visa faktisk tid bara när den skiljer minst 2 min
+  if (!faktisk || Math.abs(minuter(faktisk) - minuter(plan)) < 2) return plan;
+  return `<span><span class="was" aria-label="planerad ${plan}">${plan}</span><span aria-label="faktisk ${faktisk}">${faktisk}</span></span>`;
 }
 const kort = (s) => ({ "Helsingborg C": "Hbg", "Malmö C": "Malmö" }[s] || s);
-const typ = (r) => (r.produkt || "Öresundståg") === "Pågatåg"
-  ? '<span class="typ typ-p">Pågatåg</span>' : '<span class="typ typ-o">Öresundståg</span>';
+const prod = (r) => r.produkt || "Öresundståg";
+const typ = (r) => prod(r) === "Pågatåg" ? '<span class="typ typ-p">Pågatåg</span>' : '<span class="typ typ-o">Öresundståg</span>';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const orsaker = (r) => (r.avvikelser || []).filter((a) => !INTE_ORSAK.has(a));
+function ersattningCell(r) {
+  if (!r.ersattning) return "–";
+  const hur = r.installt ? "inställt" : `${r.forsening_min} min sent`;
+  const etikett = `Ansök om ersättning (${r.ersattning}) för ${prod(r)} ${r.tag}, ${r.fran} till ${r.till}, ${dagLang(r.datum)}, ${hur}. Öppnas i ny flik.`;
+  return `<a class="apply" href="${ANSOKAN_URL}" target="_blank" rel="noopener" aria-label="${esc(etikett)}">${esc(r.ersattning)}</a>`;
+}
 
+/* ---------- filter ---------- */
+function datumIntervall() {
+  const v = $("dagar").value, idag = idagISO();
+  if (v === "idag") return [idag, idag];
+  if (v === "igar") { const g = flyttaDag(idag, -1); return [g, g]; }
+  if (v === "valj") { const d = $("valj-dag").value; return [d, d]; }
+  if (v === "alla") return [null, null];
+  return [flyttaDag(idag, -(+v - 1)), idag];
+}
+function periodText() {
+  const v = $("dagar").value;
+  if (v === "valj") return dagText($("valj-dag").value);
+  return $("dagar").selectedOptions[0].textContent;
+}
 function filtrera() {
-  const [prod, rf, rt] = ($("riktning").value || "||").split("|");
-  const period = $("period").value, fran = $("fran").value, till = $("till").value;
-  const tag = $("tag").value.trim(), bara = $("ersattning").checked;
+  const [p, rf, rt] = ($("riktning").value || "||").split("|");
+  const [fran, till] = datumIntervall();
+  const period = $("period").value, tag = $("tag").value.trim(), bara = $("ersattning").checked;
   return DATA.filter((r) =>
-    (!prod || (r.produkt || "Öresundståg") === prod) &&
+    (!p || prod(r) === p) &&
     (!rf || (r.fran === rf && r.till === rt)) &&
     (!period || (period === "morgon" ? r.planerad_avgang < "12:00" : r.planerad_avgang >= "12:00")) &&
     (!fran || r.datum >= fran) && (!till || r.datum <= till) &&
@@ -175,44 +254,58 @@ function filtrera() {
     (!bara || r.ersattning));
 }
 
+/* ---------- rita ---------- */
 function rita() {
+  $("valj-dag-ruta").hidden = $("dagar").value !== "valj";
   const rader = filtrera();
-  const kanda = rader.filter((r) => !r.installt && r.forsening_min != null);
-  $("s-antal").textContent = rader.length;
-  $("s-itid").textContent = kanda.length ? Math.round(100 * kanda.filter((r) => r.forsening_min < 5).length / kanda.length) + " %" : "–";
-  $("s-sena").textContent = kanda.filter((r) => r.forsening_min >= 20).length;
-  $("s-inst").textContent = rader.filter((r) => r.installt).length;
+  const sena = rader.filter((r) => !r.installt && r.forsening_min != null && r.forsening_min >= 20).length;
+  const inst = rader.filter((r) => r.installt).length;
+  const n = rader.length;
+  $("sammanfattning").innerHTML = n
+    ? `<b>${esc(periodText())}:</b> ${n} ${n === 1 ? "avgång" : "avgångar"} · <b>${sena}</b> minst 20 min ${sena === 1 ? "sen" : "sena"} · <b>${inst}</b> ${inst === 1 ? "inställd" : "inställda"}`
+    : `<b>${esc(periodText())}:</b> inga avgångar`;
 
-  if (!rader.length) { $("rader").innerHTML = '<tr><td colspan="8" class="empty">Inga avgångar matchar urvalet.</td></tr>'; return; }
+  if (!n) {
+    const tom = $("dagar").value === "idag" && !$("tag").value && !$("ersattning").checked
+      ? "Inga avgångar har kommit fram än idag. Sidan uppdateras varje timme från kl. 07."
+      : "Inga avgångar matchar urvalet.";
+    $("rader").innerHTML = `<tr><td colspan="8" class="empty">${tom}</td></tr>`; return;
+  }
   $("rader").innerHTML = rader.map((r) => `
     <tr>
-      <td data-l="Datum">${r.datum}</td>
+      <td data-l="Dag">${dagText(r.datum)}</td>
       <td data-l="Tåg"><span>${typ(r)} ${esc(r.tag)}</span></td>
       <td data-l="Sträcka">${kort(r.fran)} → ${kort(r.till)}</td>
       <td data-l="Avgång">${tidcell(r.planerad_avgang, r.faktisk_avgang)}</td>
       <td data-l="Ankomst">${tidcell(r.planerad_ankomst, r.faktisk_ankomst)}</td>
       <td data-l="Försening">${badgeForsening(r)}</td>
-      <td data-l="Ersättning">${r.ersattning ? `<a class="apply" href="${ANSOKAN_URL}" target="_blank" rel="noopener">${esc(r.ersattning)}</a>` : "–"}</td>
-      <td data-l="Orsak" class="dev">${(r.avvikelser || []).map(esc).join(", ")}</td>
+      <td data-l="Ersättning">${ersattningCell(r)}</td>
+      <td data-l="Orsak" class="dev">${orsaker(r).map(esc).join(", ")}</td>
     </tr>`).join("");
 }
 
-fetch("data/forseningar.json", { cache: "no-store" })
-  .then((r) => r.json())
-  .then((d) => {
-    DATA = d;
-    if (d.length) {
-      const senast = d.map((r) => r.datum).sort().at(-1);
-      const start = new Date(senast); start.setDate(start.getDate() - 6);
-      $("till").value = senast;
-      $("fran").value = start.toISOString().slice(0, 10);
-      $("uppdaterad").textContent = "Senaste data: " + senast + ".";
-    }
-    rita();
-  })
-  .catch(() => { $("rader").innerHTML = '<tr><td colspan="8" class="empty">Kunde inte läsa data/forseningar.json.</td></tr>'; });
+function visaFarskhet(status) {
+  if (!status || !status.uppdaterad) return;
+  const t = new Date(status.uppdaterad);
+  const klocka = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" }).format(t);
+  const dag = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(t);
+  const timmar = (Date.now() - t) / 36e5;
+  $("farsk").textContent = `Uppdaterad ${dag === idagISO() ? "" : dagText(dag).toLowerCase() + " "}${klocka} · varje timme kl. 07–21`;
+  $("farsk").classList.toggle("gammal", timmar > 14);
+}
 
-["riktning", "period", "fran", "till", "tag", "ersattning"].forEach((id) => $(id).addEventListener("input", rita));
+Promise.all([
+  fetch("data/forseningar.json", { cache: "no-store" }).then((r) => r.json()),
+  fetch("data/status.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+]).then(([d, status]) => {
+  DATA = d;
+  const datum = [...new Set(d.map((r) => r.datum))].sort().reverse();
+  $("valj-dag").innerHTML = datum.map((x) => `<option value="${x}">${dagText(x)}</option>`).join("");
+  visaFarskhet(status);
+  rita();
+}).catch(() => { $("rader").innerHTML = '<tr><td colspan="8" class="empty">Kunde inte läsa datan. Försök igen om en stund.</td></tr>'; });
+
+["riktning", "dagar", "valj-dag", "period", "tag", "ersattning"].forEach((id) => $(id).addEventListener("input", rita));
 </script>
 </body>
 </html>
