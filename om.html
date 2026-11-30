@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Om sidan – Sent igen?</title>
+<meta name="description" content="Hur Sent igen? fungerar: datakälla, hur förseningar och ersättning räknas, begränsningar och integritet.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b4f6c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sent igen?">
+<meta property="og:title" content="Om Sent igen?">
+<meta property="og:image" content="https://jesper1985.github.io/sent-igen/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root { --bg: #f6f4ef; --card: #ffffff; --ink: #1d2433; --muted: #5d6677; --line: #e3dfd6; --brand: #0b4f6c; --focus: #f2a600; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  header { background: var(--brand); color: #fff; padding: 1.2rem 1rem 3.5rem; }
+  header .wrap, main { max-width: 760px; margin: 0 auto; }
+  nav { display: flex; gap: 1.2rem; margin-bottom: 1.4rem; font-weight: 600; font-size: .95rem; }
+  nav a { color: #fff; opacity: .75; text-decoration: none; padding-bottom: .2rem; border-bottom: 2px solid transparent; }
+  nav a.aktiv, nav a:hover { opacity: 1; border-bottom-color: #fff; }
+  h1 { margin: 0 0 .25rem; font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -.01em; }
+  header p { margin: 0; opacity: .85; }
+  main { padding: 0 1rem 3rem; margin-top: -2rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.3rem 1.5rem; }
+  .card + .card { margin-top: .9rem; }
+  h2 { font-size: 1.15rem; margin: 0 0 .4rem; }
+  p { margin: .4rem 0; }
+  ul { margin: .4rem 0; padding-left: 1.2rem; }
+  li { margin: .2rem 0; }
+  a { color: var(--brand); font-weight: 600; }
+  table { border-collapse: collapse; margin: .5rem 0; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: .35rem .9rem .35rem 0; border-bottom: 1px solid var(--line); }
+  th { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .liten { color: var(--muted); font-size: .9rem; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 2rem 1rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav aria-label="Huvudmeny"><a href="index.html">Avgångar</a><a href="statistik.html">Statistik</a><a href="om.html" class="aktiv" aria-current="page">Om</a></nav>
+    <h1>Om sidan</h1>
+    <p>Vad Sent igen? är, var datan kommer ifrån och hur allt räknas.</p>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Vad är Sent igen?</h2>
+    <p>En liten, fristående tjänst för pendlare. Den sparar hur det gick för tågen i rusningstid och visar om en försening kan ge rätt till ersättning från Skånetrafiken. Sidan har ingen koppling till Skånetrafiken eller Trafikverket.</p>
+    <p>Sidan bevakar avgångar <b>kl. 07–10 och 15–19</b> på två sträckor:</p>
+    <ul>
+      <li><b>Öresundståg</b> Helsingborg C ⇄ Malmö C</li>
+      <li><b>Pågatåg</b> Ystad ⇄ Helsingborg C – bara tåg som går hela vägen utan byte</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Var kommer datan ifrån?</h2>
+    <p>All data kommer från <a href="https://api.trafikinfo.trafikverket.se/" rel="noopener">Trafikverkets öppna API</a>, som är fritt att använda (licens CC0). Sidan hämtar ny data <b>varje timme kl. 07–21</b>.</p>
+    <p>Trafikverket sparar bara ett par dagars historik, så sidan sparar själv allt den hämtar. Därför finns data från och med den dag sidan startade, <span id="forsta">november 2026</span>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Hur räknas förseningen?</h2>
+    <ul>
+      <li><b>Försening</b> = faktisk ankomsttid minus planerad ankomsttid vid slutstationen (Malmö C, Helsingborg C eller Ystad).</li>
+      <li><b>I tid</b> betyder att tåget kom fram högst 5 minuter efter tidtabellen. Det är järnvägsbranschens eget mått, kallat RT+5, och samma mått som Trafikverket använder.</li>
+      <li><b>Inställda tåg</b> räknas inte in i andelen i tid, precis som i Trafikverkets statistik. De redovisas för sig.</li>
+      <li><b>Uppgift saknas</b> betyder att Trafikverket inte har rapporterat någon ankomsttid. Det ska inte tolkas som att tåget var i tid.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Hur räknas ersättningen?</h2>
+    <p>Skånetrafiken betalar tillbaka en del av biljettpriset när resan blir försenad till slutdestinationen:</p>
+    <table>
+      <thead><tr><th scope="col">Försening</th><th scope="col">Ersättning</th></tr></thead>
+      <tbody><tr><td>20–39 min</td><td>50 % av biljettpriset</td></tr><tr><td>40–59 min</td><td>75 %</td></tr><tr><td>60 min eller mer</td><td>100 %</td></tr></tbody>
+    </table>
+    <p><b>När ett tåg ställs in</b> letar sidan upp nästa tåg som faktiskt gick samma sträcka – Öresundståg eller Pågatåg, eftersom båda gäller på Skånetrafikens biljetter – och räknar förseningen till när det tåget kom fram. Det tar också med ett tidigare tåg som själv var så försenat att det gick efter det inställda tågets avgångstid. Har nästa tåg inte kommit fram än står det "Kanske ersättning" tills nästa uppdatering.</p>
+    <p class="liten">Sidan är en vägledning. Det är alltid Skånetrafiken som prövar ansökan och bestämmer ersättningen. Periodbiljetter har delvis andra regler.</p>
+  </section>
+
+  <section class="card">
+    <h2>Jämförelse med hela Sverige</h2>
+    <p>På statistiksidan visas branschens mål, att 95 % av tågen ska vara i tid, och siffran för hela Sverige 2025, 88,6 %, enligt <a href="https://www.trafikverket.se/om-oss/nyheter/nationella-nyheter/2026/januari/nio-av-tio-tag-i-tid-nar-punktligheten-forbattrades-2025/" rel="noopener">Trafikverket</a>. Jämförelsen är ungefärlig: Trafikverket räknar alla tåg hela dygnet vid tågets sista station, medan Sent igen? bara räknar rusningstid på två sträckor, vid sträckans slutstation.</p>
+  </section>
+
+  <section class="card">
+    <h2>Begränsningar</h2>
+    <ul>
+      <li>Förseningen mäts vid slutstationen. Klev du av tidigare, till exempel i Lund eller Landskrona, kan din försening vara en annan.</li>
+      <li>Resor med byte syns inte – inte heller Pågatåg Ystad–Helsingborg som kräver byte i Malmö.</li>
+      <li>Trafikverket rättar ibland tider i efterhand. Sidan hämtar om de två senaste dagarna vid varje uppdatering.</li>
+      <li>Tågnummer kan skilja sig mellan vardag och helg.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Integritet</h2>
+    <ul>
+      <li>Sidan använder <b>inga cookies</b> och <b>ingen spårning eller besöksstatistik</b>.</li>
+      <li>Om du väljer "din resa" sparas valet bara i din egen webbläsare. Det skickas ingenstans och du kan ta bort det genom att rensa webbplatsdata.</li>
+      <li>Sidan ligger på GitHub Pages. Precis som alla webbservrar kan GitHub registrera tekniska uppgifter som IP-adress, enligt <a href="https://docs.github.com/sv/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">GitHubs integritetspolicy</a>.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Hittat ett fel?</h2>
+    <p>Säg till via <a href="https://github.com/jesper1985/sent-igen/issues" rel="noopener">GitHub</a>. Där finns också all källkod – sidan är öppen och fri att titta på.</p>
+  </section>
+</main>
+
+<footer>Data: Trafikverkets öppna API (CC0). <span id="farsk"></span><br>Fristående tjänst – inte kopplad till Skånetrafiken eller Trafikverket.</footer>
+<script src="gemensam.js"></script>
+<script>
+SG.visaFarskhet(document.getElementById("farsk"));
+SG.forstaDag().then((d) => {
+  if (d) document.getElementById("forsta").textContent = SG.datumHelt(d).replace(/^\S+ /, "");
+}).catch(() => {});
+</script>
+</body>
+</html>

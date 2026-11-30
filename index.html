@@ -7,6 +7,7 @@
 <meta name="description" content="Var ditt tåg sent? Se förseningar och inställda tåg Helsingborg–Malmö (Öresundståg) och Ystad–Helsingborg (Pågatåg) i rusningstid, och om du har rätt till ersättning.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b4f6c">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="sv_SE">
@@ -56,8 +57,10 @@
   .chip input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
   .verktyg { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
   .verktyg select { padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
-  .toggle { display: inline-flex; gap: .45rem; align-items: center; font-weight: 600; cursor: pointer; }
-  .toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--brand); }
+  .toggle { display: inline-flex; gap: .45rem; align-items: center; font-weight: 600; cursor: pointer; border: 1.5px solid var(--line); border-radius: 999px; padding: .3rem .8rem .3rem .6rem; background: #fff; }
+  .toggle:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+  .toggle:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .toggle input { width: 1.05rem; height: 1.05rem; accent-color: var(--brand); margin: 0; }
   .toggle .antal { color: var(--muted); font-weight: 500; }
   details.fler { margin-left: auto; }
   details.fler summary { cursor: pointer; color: var(--brand); font-weight: 600; list-style: none; }
@@ -75,6 +78,9 @@
   .farsk { color: var(--muted); font-size: .85rem; display: inline-flex; align-items: center; gap: .4rem; }
   .farsk::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #0aac23; }
   .farsk.gammal::before { background: #fbb315; }
+  .matt { flex-basis: 100%; color: var(--muted); font-size: .85rem; margin: .1rem 0 0; }
+  a.taglank { color: inherit; text-decoration: none; border-bottom: 1px dotted #9aa3b2; }
+  a.taglank:hover { color: var(--brand); border-bottom-style: solid; }
 
   /* ---- lista per dag ---- */
   .dag { margin-top: 1.1rem; }
@@ -153,7 +159,7 @@
 <body>
 <header>
   <div class="wrap">
-    <nav aria-label="Huvudmeny"><a href="index.html" class="aktiv" aria-current="page">Avgångar</a><a href="statistik.html">Statistik</a></nav>
+    <nav aria-label="Huvudmeny"><a href="index.html" class="aktiv" aria-current="page">Avgångar</a><a href="statistik.html">Statistik</a><a href="om.html">Om</a></nav>
     <h1>Sent igen?</h1>
     <p>Var ditt tåg sent? Se förseningar i rusningstid och om du har rätt till ersättning.</p>
   </div>
@@ -198,6 +204,7 @@
   <div class="lage">
     <div class="sammanfattning" id="sammanfattning" aria-live="polite">Laddar …</div>
     <div class="farsk" id="farsk"></div>
+    <p class="matt">Förseningen mäts vid ankomst till slutstationen – Malmö C, Helsingborg C eller Ystad. Klev du av på vägen kan din försening vara en annan.</p>
   </div>
 
   <div id="lista"></div>
@@ -239,50 +246,18 @@
   </div>
 </dialog>
 
+<script src="gemensam.js"></script>
 <script>
 // Byt till den exakta länken till Skånetrafikens ansökningsformulär
 const ANSOKAN_URL = "https://www.skanetrafiken.se/";
 const SIDA = "https://jesper1985.github.io/sent-igen/";
-const NYCKEL_RESA = "sentigen.resa";
-
-// Meddelanden från Trafikverket som är information, inte orsaker
-const INTE_ORSAK = new Set(["Inställt", "Spårändrat", "Nästa avgång", "Kort tåg", "Åter i trafik", "Ändrad avgångstid", "Ny tid", "Tåget går inte"]);
+const { esc, kort, prod, orsaker, plural, dagText, dagLang, datumHelt, minuter, idagISO, flyttaDag } = SG;
 
 const $ = (id) => document.getElementById(id);
 document.querySelectorAll(".ansokan-lank").forEach((a) => (a.href = ANSOKAN_URL));
 let DATA = [];
-let RADER = {};   // id → resa, för dialogen
-
-/* ---------- lagring (kan saknas i vissa webbläsare) ---------- */
-const lagring = {
-  hamta(k) { try { return localStorage.getItem(k); } catch { return null; } },
-  spara(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
-};
-
-/* ---------- datum ---------- */
-const MAN = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
-const MAN_LANG = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
-const VD = ["sön", "mån", "tis", "ons", "tor", "fre", "lör"];
-const VD_LANG = ["söndag", "måndag", "tisdag", "onsdag", "torsdag", "fredag", "lördag"];
-const idagISO = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
-function flyttaDag(iso, n) { const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
-const dObj = (iso) => new Date(iso + "T12:00");
-function dagText(iso) {
-  const idag = idagISO();
-  if (iso === idag) return "Idag";
-  if (iso === flyttaDag(idag, -1)) return "Igår";
-  const d = dObj(iso); return `${VD[d.getDay()]} ${d.getDate()} ${MAN[d.getMonth()]}`;
-}
-const dagLang = (iso) => { const d = dObj(iso); return `${VD_LANG[d.getDay()]} ${d.getDate()} ${MAN[d.getMonth()]}`; };
-const datumHelt = (iso) => { const d = dObj(iso); return `${VD_LANG[d.getDay()]} ${d.getDate()} ${MAN_LANG[d.getMonth()]} ${d.getFullYear()}`; };
-const minuter = (hm) => +hm.slice(0, 2) * 60 + +hm.slice(3, 5);
-
-/* ---------- hjälpare ---------- */
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const kort = (s) => ({ "Helsingborg C": "Hbg", "Malmö C": "Malmö" }[s] || s);
-const prod = (r) => r.produkt || "Öresundståg";
-const orsaker = (r) => (r.avvikelser || []).filter((a) => !INTE_ORSAK.has(a));
-const plural = (n, en, fler) => `${n} ${n === 1 ? en : fler}`;
+let LADDAT_FRAN;   // undefined = inget laddat, null = allt laddat, annars datum
+let RADER = {};    // id → resa, för dialogen
 const sen = (r) => !r.installt && r.forsening_min != null && r.forsening_min >= 20;
 
 // Branschmåttet RT+5: högst 5 min sent räknas som i tid
@@ -323,7 +298,7 @@ function turHTML(r) {
   const avvik = sent >= 2;   // visa faktisk ankomst bara när tåget kom minst 2 min sent
   const tid = `<b>${r.planerad_avgang}</b> <span class="ank">→ ${avvik ? `<s>${r.planerad_ankomst}</s>` : r.planerad_ankomst}</span>`
     + (avvik ? `<span class="kom${sent <= 5 ? " lite" : ""}">kom ${r.faktisk_ankomst}</span>` : "");
-  const tagText = `<span>${esc(prod(r))} ${esc(r.tag)}</span>`;
+  const tagText = `<a class="taglank" href="${SG.tagLank(r)}" title="Så brukar det gå för det här tåget">${esc(prod(r))} ${esc(r.tag)}</a>`;
   const ors = orsaker(r).map(esc).join(", ");
   let alt = "";
   if (r.installt) {
@@ -350,9 +325,7 @@ function rita() {
   $("valj-dag-ruta").hidden = $("dagar").value !== "valj";
   if ($("dagar").value === "valj") $("fler").open = true;
   const rader = filtrera();
-  const allaUtan = filtrera(true);
-  const antalErs = allaUtan.filter((r) => r.ersattning).length;
-  $("antal-ers").textContent = `(${antalErs})`;
+  $("antal-ers").textContent = `(${filtrera(true).filter((r) => r.ersattning).length})`;
 
   const resa = valdResa(), resaText = resa ? resa.split("|").map(kort).join(" → ") : "";
   const nSen = rader.filter(sen).length, nInst = rader.filter((r) => r.installt).length;
@@ -381,7 +354,7 @@ function rita() {
 
 /* ---------- din resa ---------- */
 function initResa() {
-  const sparad = lagring.hamta(NYCKEL_RESA);
+  const sparad = SG.lagring.hamta(SG.NYCKEL_RESA);
   if (sparad !== null) {
     const inp = document.querySelector(`input[name="resa"][value="${CSS.escape(sparad)}"]`);
     if (inp) inp.checked = true;
@@ -391,7 +364,7 @@ function initResa() {
     $("resa-hint").textContent = "Sidan kommer ihåg ditt val nästa gång du är här.";
   }
   document.querySelectorAll('input[name="resa"]').forEach((inp) => inp.addEventListener("change", () => {
-    const ok = lagring.spara(NYCKEL_RESA, inp.value);
+    const ok = SG.lagring.spara(SG.NYCKEL_RESA, inp.value);
     $("resa-kort").classList.remove("ny");
     $("resa-rubrik").textContent = "Din resa";
     $("resa-hint").textContent = ok ? "Sparat i den här webbläsaren" : "Kunde inte sparas i den här webbläsaren";
@@ -452,30 +425,29 @@ $("lista").addEventListener("click", (e) => {
   const r = RADER[b.dataset.id]; if (r) oppnaDialog(r, b);
 });
 
-/* ---------- färskhet ---------- */
-function visaFarskhet(status) {
-  if (!status || !status.uppdaterad) return;
-  const t = new Date(status.uppdaterad);
-  const klocka = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", minute: "2-digit" }).format(t);
-  const dag = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(t);
-  $("farsk").textContent = `Uppdaterad ${dag === idagISO() ? "" : dagText(dag).toLowerCase() + " "}${klocka} · varje timme kl. 07–21`;
-  $("farsk").classList.toggle("gammal", (Date.now() - t) / 36e5 > 14);
+/* ---------- data: ladda bara de månader som behövs ---------- */
+async function sakerstallData() {
+  const v = $("dagar").value;
+  const behov = v === "alla" || v === "valj" ? null : flyttaDag(idagISO(), -30);
+  if (LADDAT_FRAN === null) return;                                         // allt finns redan
+  if (LADDAT_FRAN !== undefined && behov !== null && behov >= LADDAT_FRAN) return;
+  DATA = await SG.ladda(behov);
+  LADDAT_FRAN = behov;
+  const datum = [...new Set(DATA.map((r) => r.datum))].sort().reverse();
+  const forra = $("valj-dag").value;
+  $("valj-dag").innerHTML = datum.map((x) => `<option value="${x}">${dagText(x)}</option>`).join("");
+  if (forra && datum.includes(forra)) $("valj-dag").value = forra;
+}
+async function uppdatera() {
+  try { await sakerstallData(); rita(); }
+  catch { $("lista").innerHTML = '<div class="empty">Kunde inte läsa datan. Försök igen om en stund.</div>'; $("sammanfattning").textContent = ""; }
 }
 
 /* ---------- start ---------- */
 initResa();
-Promise.all([
-  fetch("data/forseningar.json", { cache: "no-store" }).then((r) => r.json()),
-  fetch("data/status.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-]).then(([d, status]) => {
-  DATA = d;
-  const datum = [...new Set(d.map((r) => r.datum))].sort().reverse();
-  $("valj-dag").innerHTML = datum.map((x) => `<option value="${x}">${dagText(x)}</option>`).join("");
-  visaFarskhet(status);
-  rita();
-}).catch(() => { $("lista").innerHTML = '<div class="empty">Kunde inte läsa datan. Försök igen om en stund.</div>'; });
-
-["dagar", "valj-dag", "period", "tag", "ersattning"].forEach((id) => $(id).addEventListener("input", rita));
+SG.visaFarskhet($("farsk"));
+uppdatera();
+["dagar", "valj-dag", "period", "tag", "ersattning"].forEach((id) => $(id).addEventListener("input", uppdatera));
 </script>
 </body>
 </html>

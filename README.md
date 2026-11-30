@@ -11,9 +11,14 @@ varje timme kl. 07–21 och sidan visas via GitHub Pages. Ingen server behövs.
 
 ```
 hamta.py                     hämtar och räknar ut förseningar (bara Python, inga paket)
-index.html                   startsidan: alla avgångar med filter
-statistik.html               statistiksidan: punktlighet, orsaker, värsta tågen
-data/forseningar.json        databasen (skapas/uppdateras automatiskt)
+index.html                   startsidan: din resa, avgångar per dag, hjälp att ansöka
+statistik.html               statistik: punktlighet, orsaker, värsta tågen, vecka för vecka
+tag.html                     ett enskilt tåg: tag.html?tag=1016
+om.html                      om sidan: källa, metod, integritet
+gemensam.js                  gemensam kod för alla sidor (datum, laddning av data, RT+5)
+data/ÅÅÅÅ-MM.json            datan, en fil per månad (skapas automatiskt)
+data/index.json              lista över månadsfilerna + när datan senast hämtades
+manifest.webmanifest, icon-* app-ikon för "Lägg till på hemskärmen"
 .github/workflows/hamta.yml  körs varje timme kl. 07–21
 ```
 

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tåg – Sent igen?</title>
+<meta name="description" content="Så brukar det gå för ett enskilt tåg: punktlighet, förseningar och inställda avgångar dag för dag.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b4f6c">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sent igen?">
+<meta property="og:title" content="Sent igen? – hur går det för ditt tåg?">
+<meta property="og:image" content="https://jesper1985.github.io/sent-igen/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root {
+    --bg: #f6f4ef; --card: #ffffff; --ink: #1d2433; --muted: #5d6677; --line: #e3dfd6;
+    --brand: #0b4f6c; --brand-soft: #e2eef3; --focus: #f2a600;
+    --ok: #256b42; --warn: #8a5a00; --bad: #b02e22; --info: #565d6b;
+    --grid: #e7e7e7; --axis: #c2c2c2;
+    --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .hit:focus-visible { outline: none; stroke: var(--focus); stroke-width: 3; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  [hidden] { display: none !important; }
+  header { background: var(--brand); color: #fff; padding: 1.2rem 1rem 3.5rem; }
+  header .wrap, main { max-width: 880px; margin: 0 auto; }
+  nav { display: flex; gap: 1.2rem; margin-bottom: 1.4rem; font-weight: 600; font-size: .95rem; }
+  nav a { color: #fff; opacity: .75; text-decoration: none; padding-bottom: .2rem; border-bottom: 2px solid transparent; }
+  nav a:hover { opacity: 1; border-bottom-color: #fff; }
+  h1 { margin: 0 0 .25rem; font-size: clamp(1.6rem, 4vw, 2.3rem); letter-spacing: -.01em; }
+  header p { margin: 0; opacity: .85; }
+  main { padding: 0 1rem 3rem; margin-top: -2rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; }
+  .verktyg { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: end; }
+  label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); margin-bottom: .25rem; text-transform: uppercase; letter-spacing: .04em; }
+  select, input { padding: .5rem .6rem; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }
+  .knapp { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: .55rem 1rem; background: var(--brand); color: #fff; cursor: pointer; }
+  .tillbaka { margin-left: auto; color: var(--brand); font-weight: 600; text-decoration: none; padding-bottom: .5rem; }
+  .tillbaka:hover { text-decoration: underline; }
+  .varning { margin-top: .9rem; padding: .75rem 1rem; border-radius: 12px; background: #fdf3e1; border: 1px solid #f3dcae; color: #5c3d00; font-size: .93rem; }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: .9rem; margin: .9rem 0; }
+  .tiles > * { min-width: 0; }
+  .tile .k { color: var(--muted); font-size: .88rem; }
+  .tile .v { font-size: 1.8rem; font-weight: 650; line-height: 1.15; }
+  .tile .sub { color: var(--muted); font-size: .82rem; }
+  h2 { font-size: 1.05rem; margin: 0; }
+  .desc { color: var(--muted); font-size: .88rem; margin: .1rem 0 .6rem; }
+  .full { margin-top: .9rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .85rem; color: var(--muted); margin-bottom: .4rem; }
+  .legend span { display: inline-flex; align-items: center; gap: .35rem; }
+  .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .chart { position: relative; width: 100%; }
+  .chart svg { display: block; width: 100%; overflow: hidden; }
+  .chart text { font: 12px system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--muted); font-variant-numeric: tabular-nums; }
+  .chart text.lbl { fill: var(--ink); font-weight: 600; }
+  .chart text.x { fill: var(--critical); font-weight: 800; font-size: 14px; }
+  .hit { fill: transparent; }
+  .tip { position: fixed; pointer-events: none; background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.08); padding: .45rem .6rem; font-size: .85rem; display: none; z-index: 10; min-width: 150px; }
+  .tip .t { color: var(--muted); font-size: .78rem; } .tip b { font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .93rem; }
+  th, td { padding: .5rem .5rem; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+  td.ors { white-space: normal; color: var(--muted); font-size: .88rem; }
+  tr:last-child td { border-bottom: 0; }
+  .tablewrap { overflow-x: auto; }
+  .badge { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .85rem; font-weight: 650; }
+  .b-ok { background: #e6f4ec; color: var(--ok); } .b-warn { background: #fdf3e1; color: var(--warn); }
+  .b-bad { background: #fbe9e7; color: var(--bad); } .b-info { background: #eef0f3; color: var(--info); }
+  .empty { padding: 1.5rem; text-align: center; color: var(--muted); }
+  .note { color: var(--muted); font-size: .88rem; margin-top: 1.2rem; }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 2rem 1rem; }
+  @media (max-width: 700px) { .tiles { grid-template-columns: 1fr 1fr; } .tiles .tile:first-child { grid-column: 1 / -1; } .tillbaka { margin-left: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav aria-label="Huvudmeny"><a href="index.html">Avgångar</a><a href="statistik.html">Statistik</a><a href="om.html">Om</a></nav>
+    <h1 id="rubrik">Tåg</h1>
+    <p id="underrubrik">Så brukar det gå för ett enskilt tåg.</p>
+  </div>
+</header>
+
+<main>
+  <section class="card verktyg" aria-label="Välj tåg och period">
+    <form id="sok" class="verktyg" style="gap:.6rem">
+      <div><label for="tagnr">Tågnummer</label><input id="tagnr" name="tag" inputmode="numeric" size="8" autocomplete="off" placeholder="t.ex. 1016"></div>
+      <button class="knapp" type="submit">Visa</button>
+    </form>
+    <div><label for="period">Period</label>
+      <select id="period"><option value="30">Senaste 30 dagarna</option><option value="90" selected>Senaste 90 dagarna</option><option value="0">Hela perioden</option></select>
+    </div>
+    <a class="tillbaka" href="index.html">← Alla avgångar</a>
+  </section>
+
+  <div class="varning" id="varning" hidden></div>
+  <div id="innehall">
+    <section class="tiles" aria-label="Nyckeltal för tåget">
+      <div class="card tile"><div class="k">I tid</div><div class="v" id="t-itid">–</div><div class="sub">högst 5 min sent</div></div>
+      <div class="card tile"><div class="k">Avgångar</div><div class="v" id="t-antal">–</div><div class="sub" id="t-dagar"></div></div>
+      <div class="card tile"><div class="k">20 min sent +</div><div class="v" id="t-sena">–</div><div class="sub">ger ersättning</div></div>
+      <div class="card tile"><div class="k">Inställda</div><div class="v" id="t-inst">–</div><div class="sub">&nbsp;</div></div>
+      <div class="card tile"><div class="k">Snittförsening</div><div class="v" id="t-snitt">–</div><div class="sub">när det gick</div></div>
+    </section>
+
+    <section class="card full">
+      <h2>Försening dag för dag</h2>
+      <p class="desc">Hur sent tåget kom fram till slutstationen varje dag det gick.</p>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--good)"></i>I tid (högst 5 min)</span>
+        <span><i class="sw" style="background:var(--warning)"></i>6–19 min</span>
+        <span><i class="sw" style="background:var(--serious)"></i>20 min eller mer</span>
+        <span><b style="color:var(--critical)">✕</b> Inställt</span>
+      </div>
+      <div class="chart" id="c-dag"></div>
+    </section>
+
+    <section class="card full">
+      <h2>Alla avgångar</h2>
+      <p class="desc">Senaste först.</p>
+      <div class="tablewrap" id="t-lista"></div>
+    </section>
+  </div>
+  <p class="note">Förseningen mäts vid ankomst till slutstationen. Tågnumret kan skilja sig mellan vardag och helg, så samma avgångstid kan ha olika nummer olika dagar.</p>
+</main>
+
+<footer>Data: Trafikverkets öppna API (CC0). <span id="farsk"></span><br>Fristående tjänst – inte kopplad till Skånetrafiken eller Trafikverket.</footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script src="gemensam.js"></script>
+<script>
+const { esc, kort, prod, rakna, fmtPct, fmtMin, idagISO, flyttaDag, datumKort, veckodag, dagText, orsaker } = SG;
+const $ = (id) => document.getElementById(id);
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS = "http://www.w3.org/2000/svg";
+const q = new URLSearchParams(location.search);
+const TAG = (q.get("tag") || "").trim(), FRAN = q.get("fran") || "", TILL = q.get("till") || "";
+$("tagnr").value = TAG;
+let DATA = [], LADDAT_FRAN;
+
+function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; }
+function roundedTop(x, y, w, h, r) { r = Math.min(r, h, w / 2); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+const tip = $("tip");
+function visaTip(ev, titel, rad) {
+  tip.replaceChildren(); const t = document.createElement("div"); t.className = "t"; t.textContent = titel; const b = document.createElement("div"); b.textContent = rad;
+  tip.append(t, b); tip.style.display = "block";
+  const w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + 14, y = ev.clientY - h - 10;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14; if (y < 8) y = ev.clientY + 16;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+const gomTip = () => (tip.style.display = "none");
+function badge(r) {
+  if (r.installt) return '<span class="badge b-bad">Inställt</span>';
+  if (r.forsening_min == null) return '<span class="badge b-info">Uppgift saknas</span>';
+  const m = r.forsening_min, cls = m >= 20 ? "b-bad" : m > 5 ? "b-warn" : "b-ok";
+  return `<span class="badge ${cls}">${m <= 0 ? "I tid" : "+" + m + " min"}</span>`;
+}
+const fargFor = (r) => (r.forsening_min >= 20 ? "--serious" : r.forsening_min > 5 ? "--warning" : "--good");
+
+function rader() {
+  const n = +$("period").value, fran = n ? flyttaDag(idagISO(), -(n - 1)) : null;
+  return DATA.filter((r) => r.tag === TAG && (!FRAN || r.fran === FRAN) && (!TILL || r.till === TILL) && (!fran || r.datum >= fran))
+    .sort((a, b) => (a.datum + a.planerad_avgang).localeCompare(b.datum + b.planerad_avgang));
+}
+
+function ritaRubrik(rr) {
+  if (!rr.length) return;
+  const r = rr[rr.length - 1], tider = {};
+  rr.forEach((x) => (tider[x.planerad_avgang] = (tider[x.planerad_avgang] || 0) + 1));
+  const vanligast = Object.entries(tider).sort((a, b) => b[1] - a[1])[0][0];
+  const strackor = [...new Set(rr.map((x) => `${x.fran} → ${x.till}`))];
+  $("rubrik").textContent = `${prod(r)} ${TAG}`;
+  $("underrubrik").textContent = `${strackor.join(" och ")} · avgår oftast ${vanligast}`;
+  document.title = `${prod(r)} ${TAG} – Sent igen?`;
+}
+
+function ritaDiagram(rr) {
+  const box = $("c-dag"); box.replaceChildren();
+  if (!rr.length) return;
+  const W = box.clientWidth || 800, H = 230, m = { t: 16, r: 10, b: 38, l: 48 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const ymax = Math.max(30, niceMax(Math.max(...rr.map((r) => Math.max(0, r.forsening_min || 0)))));
+  const y = (v) => m.t + ih - (Math.min(v, ymax) / ymax) * ih;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, height: H, role: "img", "aria-label": `Försening dag för dag för tåg ${TAG}. Samma uppgifter finns i tabellen nedan.` }, box);
+  const nd = 5;
+  for (let i = 0; i <= nd; i++) {
+    const v = (ymax / nd) * i;
+    el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: i ? css("--grid") : css("--axis"), "stroke-width": 1 }, svg);
+    txt(svg, m.l - 6, y(v) + 4, Math.round(v) + " min", { "text-anchor": "end" });
+  }
+  // referenslinje: gränsen för ersättning
+  el("line", { x1: m.l, x2: W - m.r, y1: y(20), y2: y(20), stroke: css("--serious"), "stroke-width": 1 }, svg);
+  txt(svg, m.l + 4, y(20) - 5, "20 min – ersättning", { class: "lbl" });
+  const band = iw / rr.length, bw = Math.min(24, Math.max(3, band * 0.62));
+  const visaVar = Math.ceil(rr.length / Math.max(1, Math.floor(iw / 46)));
+  rr.forEach((r, i) => {
+    const cx = m.l + band * i + band / 2;
+    if (r.installt) txt(svg, cx, y(0) - 6, "✕", { "text-anchor": "middle", class: "x" });
+    else if (r.forsening_min != null) {
+      const v = Math.max(0, r.forsening_min), h = Math.max(2, y(0) - y(v));
+      el("path", { d: roundedTop(cx - bw / 2, y(0) - h, bw, h, Math.min(4, bw / 2)), fill: css(fargFor(r)) }, svg);
+    }
+    if (i % visaVar === 0 || i === rr.length - 1) { txt(svg, cx, H - m.b + 16, datumKort(r.datum), { "text-anchor": "middle" }); txt(svg, cx, H - m.b + 30, veckodag(r.datum), { "text-anchor": "middle" }); }
+    const hit = el("rect", { x: cx - band / 2, y: m.t, width: band, height: ih, class: "hit", tabindex: 0 }, svg);
+    const beskr = r.installt ? `Inställt${r.alternativ ? `, nästa tåg ${r.alternativ.tag} +${r.beraknad_forsening_min} min` : ""}`
+      : r.forsening_min == null ? "Uppgift saknas" : `${r.forsening_min <= 0 ? "I tid" : "+" + r.forsening_min + " min"} (kom ${r.faktisk_ankomst || "–"}, planerat ${r.planerad_ankomst})`;
+    const titel = `${veckodag(r.datum)} ${datumKort(r.datum)} · avg. ${r.planerad_avgang}`;
+    hit.setAttribute("aria-label", `${titel}: ${beskr}`);
+    const visa = (ev) => visaTip(ev, titel, beskr + (orsaker(r).length ? " · " + orsaker(r).join(", ") : ""));
+    hit.addEventListener("pointermove", visa); hit.addEventListener("pointerleave", gomTip);
+    hit.addEventListener("focus", () => { const b = hit.getBoundingClientRect(); visa({ clientX: b.x + b.width / 2, clientY: b.y }); });
+    hit.addEventListener("blur", gomTip);
+  });
+}
+
+function ritaTabell(rr) {
+  const box = $("t-lista");
+  box.innerHTML = `<table><caption class="sr-only">Alla avgångar för tåg ${esc(TAG)}</caption>
+    <thead><tr><th scope="col">Dag</th><th scope="col">Avgång</th><th scope="col">Ankomst</th><th scope="col">Kom</th><th scope="col">Försening</th><th scope="col">Orsak</th></tr></thead>
+    <tbody>${rr.slice().reverse().map((r) => `<tr><td>${esc(dagText(r.datum))}</td><td>${r.planerad_avgang}</td><td>${r.planerad_ankomst}</td>
+      <td>${r.installt ? (r.alternativ ? `${esc(r.alternativ.ankomst)} <span style="color:var(--muted)">(tåg ${esc(r.alternativ.tag)})</span>` : "–") : esc(r.faktisk_ankomst || "–")}</td>
+      <td>${badge(r)}</td><td class="ors">${orsaker(r).map(esc).join(", ")}</td></tr>`).join("")}</tbody></table>`;
+}
+
+function rita() {
+  gomTip();
+  if (!TAG) { $("innehall").hidden = true; $("varning").hidden = false; $("varning").textContent = "Skriv ett tågnummer ovan, eller klicka på ett tåg i listan över avgångar."; return; }
+  const rr = rader(), k = rakna(rr);
+  ritaRubrik(rr);
+  if (!rr.length) {
+    $("innehall").hidden = true; $("varning").hidden = false;
+    $("varning").textContent = `Hittade inga avgångar för tåg ${TAG} under perioden. Sidan bevakar bara avgångar 07–10 och 15–19 på sträckorna Helsingborg–Malmö och Ystad–Helsingborg.`;
+    $("rubrik").textContent = `Tåg ${TAG}`; return;
+  }
+  $("innehall").hidden = false;
+  const dagar = new Set(rr.map((r) => r.datum)).size;
+  $("varning").hidden = rr.length >= 10;
+  $("varning").textContent = `Tåget har bara ${rr.length} ${rr.length === 1 ? "avgång" : "avgångar"} i perioden. Ett enda strul påverkar siffrorna mycket – de blir säkrare med tiden.`;
+  $("t-itid").textContent = fmtPct(k.andelItid);
+  $("t-antal").textContent = k.antal; $("t-dagar").textContent = `under ${dagar} ${dagar === 1 ? "dag" : "dagar"}`;
+  $("t-sena").textContent = k.sent; $("t-inst").textContent = k.inst; $("t-snitt").textContent = fmtMin(k.snitt);
+  ritaDiagram(rr); ritaTabell(rr);
+}
+
+async function uppdatera() {
+  const n = +$("period").value, behov = n ? flyttaDag(idagISO(), -(n - 1)) : null;
+  try {
+    if (!(LADDAT_FRAN === null || (LADDAT_FRAN !== undefined && behov !== null && behov >= LADDAT_FRAN))) { DATA = await SG.ladda(behov); LADDAT_FRAN = behov; }
+    rita();
+  } catch { $("varning").hidden = false; $("varning").textContent = "Kunde inte läsa datan. Försök igen om en stund."; }
+}
+$("sok").addEventListener("submit", (e) => { e.preventDefault(); const t = $("tagnr").value.trim(); if (t) location.search = "?tag=" + encodeURIComponent(t); });
+$("period").addEventListener("input", uppdatera);
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(rita, 150); });
+SG.visaFarskhet($("farsk"));
+uppdatera();
+</script>
+</body>
+</html>

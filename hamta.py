@@ -2,7 +2,7 @@
 """
 Hämtar tåg från Trafikverkets öppna API för linjerna i LINJER nedan
 (Öresundståg Helsingborg C–Malmö C och genomgående Pågatåg Ystad–Helsingborg C),
-räknar ut förseningen vid ankomst och sparar resultatet i data/forseningar.json.
+räknar ut förseningen vid ankomst och sparar resultatet i data/ (en fil per månad).
 
 Användning:
     TRAFIKVERKET_API_KEY=din-nyckel python3 hamta.py                 # idag
@@ -40,8 +40,12 @@ LINJER = [
 # Tidsfönster för AVGÅNG från startstationen (lokal tid, båda gränserna inkluderade)
 TIDSFONSTER = [(time(7, 0), time(10, 0)), (time(15, 0), time(19, 0))]
 
-DATAFIL = Path(__file__).parent / "data" / "forseningar.json"
-STATUSFIL = Path(__file__).parent / "data" / "status.json"   # när datan senast hämtades
+# Datan sparas en fil per månad (data/2026-11.json) så att sidorna bara laddar det de behöver.
+# data/index.json listar månaderna och när datan senast hämtades.
+DATAMAPP = Path(__file__).parent / "data"
+INDEXFIL = DATAMAPP / "index.json"
+GAMMAL_FIL = DATAMAPP / "forseningar.json"   # äldre format med allt i en fil
+GAMMAL_STATUS = DATAMAPP / "status.json"
 
 
 # ---------------------------------------------------------------- API
@@ -241,16 +245,57 @@ def bearbeta(annonser: list[dict], dag: date) -> list[dict]:
 
 
 # ---------------------------------------------------------------- lagring
+def manadsfil(manad: str) -> Path:
+    return DATAMAPP / f"{manad}.json"
+
+
+def las(fil: Path) -> list[dict]:
+    return json.loads(fil.read_text("utf-8")) if fil.exists() else []
+
+
+def skriv(fil: Path, lista: list[dict]) -> None:
+    lista = sorted(lista, key=lambda r: (r["datum"], r["planerad_avgang"]), reverse=True)
+    # tomma fält (None, [], False) sparas inte – sidorna tolkar saknat fält som tomt
+    lista = [{k: v for k, v in r.items() if not (v is None or v is False or v == [])} for r in lista]
+    fil.write_text(json.dumps(lista, ensure_ascii=False, separators=(",", ":")), "utf-8")
+
+
+def migrera() -> None:
+    """Flytta data från den gamla filen (allt i en) till en fil per månad."""
+    if not GAMMAL_FIL.exists():
+        return
+    per_manad: dict = {}
+    for r in las(GAMMAL_FIL):
+        per_manad.setdefault(r["datum"][:7], []).append(r)
+    for manad, rader in per_manad.items():
+        alla = {r["id"]: r for r in las(manadsfil(manad))}
+        for r in rader:
+            alla.setdefault(r["id"], r)
+        skriv(manadsfil(manad), list(alla.values()))
+    GAMMAL_FIL.unlink()
+    GAMMAL_STATUS.unlink(missing_ok=True)
+    print(f"Migrerade {sum(len(v) for v in per_manad.values())} resor till {len(per_manad)} månadsfiler")
+
+
 def spara(nya: list[dict]) -> tuple[int, int]:
-    DATAFIL.parent.mkdir(parents=True, exist_ok=True)
-    befintliga = json.loads(DATAFIL.read_text("utf-8")) if DATAFIL.exists() else []
-    alla = {r["id"]: r for r in befintliga}
-    tillagda = sum(1 for r in nya if r["id"] not in alla)
+    DATAMAPP.mkdir(parents=True, exist_ok=True)
+    per_manad: dict = {}
     for r in nya:
-        alla[r["id"]] = r          # nyare körning skriver över (t.ex. senare ankomsttid)
-    lista = sorted(alla.values(), key=lambda r: (r["datum"], r["planerad_avgang"]), reverse=True)
-    DATAFIL.write_text(json.dumps(lista, ensure_ascii=False, indent=1), "utf-8")
-    return tillagda, len(lista)
+        per_manad.setdefault(r["datum"][:7], []).append(r)
+    tillagda = 0
+    for manad, rader in per_manad.items():
+        alla = {r["id"]: r for r in las(manadsfil(manad))}
+        tillagda += sum(1 for r in rader if r["id"] not in alla)
+        for r in rader:
+            alla[r["id"]] = r          # nyare körning skriver över (t.ex. senare ankomsttid)
+        skriv(manadsfil(manad), list(alla.values()))
+    totalt = sum(len(las(f)) for f in DATAMAPP.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9].json"))
+    return tillagda, totalt
+
+
+def skriv_index() -> None:
+    manader = sorted(f.stem for f in DATAMAPP.glob("[0-9][0-9][0-9][0-9]-[0-9][0-9].json"))
+    INDEXFIL.write_text(json.dumps({"manader": manader, "uppdaterad": datetime.now(TZ).isoformat(timespec="seconds")}), "utf-8")
 
 
 def main():
@@ -265,6 +310,7 @@ def main():
     if not args.mock and not nyckel:
         sys.exit("Sätt miljövariabeln TRAFIKVERKET_API_KEY (eller använd --mock).")
 
+    migrera()
     for i in range(args.dagar - 1, -1, -1):
         dag = slutdag - timedelta(days=i)
         if args.mock:
@@ -281,7 +327,7 @@ def main():
         print(f"{dag}: {len(annonser)} annonser → {len(resor)} resor "
               f"({sena} med möjlig ersättning), {tillagda} nya. Totalt i databasen: {totalt}")
 
-    STATUSFIL.write_text(json.dumps({"uppdaterad": datetime.now(TZ).isoformat(timespec="seconds")}), "utf-8")
+    skriv_index()
 
 
 if __name__ == "__main__":

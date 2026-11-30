@@ -41,7 +41,7 @@ jobs:
         run: |
           git config user.name "forseningsbot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/
+          git add -A data/
           git diff --cached --quiet && exit 0
           git commit -m "Data $(TZ=Europe/Stockholm date +'%F %H:%M')"
           git pull --rebase origin main
