@@ -16,7 +16,9 @@ import argparse
 import json
 import os
 import sys
+import unicodedata
 import urllib.request
+from collections import Counter
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -88,9 +90,20 @@ def tid(s):
     return datetime.fromisoformat(s).astimezone(TZ) if s else None
 
 
+def norm(s) -> str:
+    """Jämförbar text: samma unicode-form, små bokstäver."""
+    return unicodedata.normalize("NFC", str(s or "")).casefold()
+
+
+def produkter(a: dict) -> list[str]:
+    ut = []
+    for p in (a or {}).get("ProductInformation") or []:
+        ut.append(p.get("Description") if isinstance(p, dict) else p)
+    return [str(x) for x in ut if x]
+
+
 def ar_produkt(a: dict, produkt: str) -> bool:
-    return any(produkt.lower() in (p.get("Description") or "").lower()
-               for p in (a or {}).get("ProductInformation") or [])
+    return any(norm(produkt) in norm(p) for p in produkter(a))
 
 
 def i_tidsfonster(t: datetime) -> bool:
@@ -149,6 +162,8 @@ def bearbeta(annonser: list[dict], dag: date) -> list[dict]:
 
             faktisk_avg, faktisk_ank = tid(avg.get("TimeAtLocation")), tid(ank.get("TimeAtLocation"))
             installt = bool(avg.get("Canceled") or ank.get("Canceled"))
+            if not installt and not faktisk_ank and plan_ank > datetime.now(TZ):
+                continue   # tåget har inte kommit fram än – hämtas vid nästa körning
             forsening = None
             if faktisk_ank and not installt:
                 forsening = int((faktisk_ank - plan_ank).total_seconds() // 60)
@@ -212,6 +227,9 @@ def main():
             annonser = data["RESPONSE"]["RESULT"][0].get("TrainAnnouncement", [])
         else:
             annonser = hamta_fran_api(nyckel, dag)
+        if annonser:   # diagnos i loggen: vilka tågtyper finns på stationerna
+            typer = Counter(p for a in annonser if a.get("ActivityType") == "Avgang" for p in produkter(a))
+            print(f"  tågtyper (avgångar): {dict(typer.most_common(8))}")
         resor = bearbeta(annonser, dag)
         tillagda, totalt = spara(resor)
         sena = sum(1 for r in resor if r["ersattning"])
