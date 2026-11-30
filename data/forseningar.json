@@ -14,7 +14,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1760_Y-Hb",
@@ -33,7 +35,9 @@
   "ersattning": null,
   "avvikelser": [
    "Åter i trafik"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1038_Mc-Hb",
@@ -50,7 +54,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1051_Hb-Mc",
@@ -66,12 +72,19 @@
   "forsening_min": null,
   "installt": true,
   "status": "inställt",
-  "ersattning": "Möjlig",
+  "ersattning": "50 %",
   "avvikelser": [
    "Inställt",
    "Nästa avgång",
    "Personalbyte"
-  ]
+  ],
+  "alternativ": {
+   "tag": "1055",
+   "produkt": "Öresundståg",
+   "avgang": "10:06",
+   "ankomst": "10:46"
+  },
+  "beraknad_forsening_min": 28
  },
  {
   "id": "2026-11-30_1763_Hb-Y",
@@ -88,7 +101,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1710_Y-Hb",
@@ -105,7 +120,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1034_Mc-Hb",
@@ -122,7 +139,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1047_Hb-Mc",
@@ -139,7 +158,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1324_Mc-Hb",
@@ -156,7 +177,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1713_Hb-Y",
@@ -173,7 +196,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1758_Y-Hb",
@@ -192,7 +217,9 @@
   "ersattning": null,
   "avvikelser": [
    "Kort tåg"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1030_Mc-Hb",
@@ -208,12 +235,19 @@
   "forsening_min": null,
   "installt": true,
   "status": "inställt",
-  "ersattning": "Möjlig",
+  "ersattning": null,
   "avvikelser": [
    "Inställt",
    "Nästa avgång",
    "Personalbyte"
-  ]
+  ],
+  "alternativ": {
+   "tag": "1756",
+   "produkt": "Pågatåg",
+   "avgang": "08:39",
+   "ankomst": "09:36"
+  },
+  "beraknad_forsening_min": 12
  },
  {
   "id": "2026-11-30_1043_Hb-Mc",
@@ -229,12 +263,19 @@
   "forsening_min": null,
   "installt": true,
   "status": "inställt",
-  "ersattning": "Möjlig",
+  "ersattning": "50 %",
   "avvikelser": [
    "Inställt",
    "Nästa avgång",
    "Personalbyte"
-  ]
+  ],
+  "alternativ": {
+   "tag": "1047",
+   "produkt": "Öresundståg",
+   "avgang": "09:06",
+   "ankomst": "09:46"
+  },
+  "beraknad_forsening_min": 28
  },
  {
   "id": "2026-11-30_1322_Mc-Hb",
@@ -253,7 +294,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1761_Hb-Y",
@@ -272,7 +315,9 @@
   "ersattning": null,
   "avvikelser": [
    "Tågkö"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1708_Y-Hb",
@@ -291,7 +336,9 @@
   "ersattning": null,
   "avvikelser": [
    "Kort tåg"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1026_Mc-Hb",
@@ -308,7 +355,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1039_Hb-Mc",
@@ -325,7 +374,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1318_Mc-Hb",
@@ -342,7 +393,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1711_Hb-Y",
@@ -359,7 +412,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1756_Y-Hb",
@@ -378,7 +433,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1022_Mc-Hb",
@@ -397,7 +454,9 @@
   "ersattning": null,
   "avvikelser": [
    "Kort tåg"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1331_Hb-Mc",
@@ -414,7 +473,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1035_Hb-Mc",
@@ -431,7 +492,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_11316_Mc-Hb",
@@ -447,10 +510,17 @@
   "forsening_min": null,
   "installt": true,
   "status": "inställt",
-  "ersattning": "Möjlig",
+  "ersattning": null,
   "avvikelser": [
    "Inställt"
-  ]
+  ],
+  "alternativ": {
+   "tag": "1022",
+   "produkt": "Öresundståg",
+   "avgang": "07:42",
+   "ankomst": "08:23"
+  },
+  "beraknad_forsening_min": 3
  },
  {
   "id": "2026-11-30_1759_Hb-Y",
@@ -470,7 +540,9 @@
   "avvikelser": [
    "Åter i trafik",
    "Signalfel"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1706_Y-Hb",
@@ -487,7 +559,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1018_Mc-Hb",
@@ -504,7 +578,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1329_Hb-Mc",
@@ -524,7 +600,9 @@
   "avvikelser": [
    "Kort tåg",
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-30_1031_Hb-Mc",
@@ -544,7 +622,9 @@
   "avvikelser": [
    "Personalbyte",
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1733_Hb-Y",
@@ -561,7 +641,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1110_Mc-Hb",
@@ -578,7 +660,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1728_Y-Hb",
@@ -595,7 +679,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1106_Mc-Hb",
@@ -612,7 +698,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1119_Hb-Mc",
@@ -629,7 +717,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1731_Hb-Y",
@@ -646,7 +736,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1102_Mc-Hb",
@@ -665,7 +757,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1115_Hb-Mc",
@@ -682,7 +776,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1726_Y-Hb",
@@ -699,7 +795,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1098_Mc-Hb",
@@ -716,7 +814,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1111_Hb-Mc",
@@ -733,7 +833,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1729_Hb-Y",
@@ -750,7 +852,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1094_Mc-Hb",
@@ -767,7 +871,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1107_Hb-Mc",
@@ -786,7 +892,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1724_Y-Hb",
@@ -803,7 +911,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1090_Mc-Hb",
@@ -820,7 +930,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1103_Hb-Mc",
@@ -837,7 +949,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1727_Hb-Y",
@@ -854,7 +968,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1086_Mc-Hb",
@@ -871,7 +987,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1099_Hb-Mc",
@@ -888,7 +1006,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1722_Y-Hb",
@@ -905,7 +1025,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1082_Mc-Hb",
@@ -922,7 +1044,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1095_Hb-Mc",
@@ -939,7 +1063,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1715_Hb-Y",
@@ -956,7 +1082,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1051_Hb-Mc",
@@ -976,7 +1104,9 @@
   "avvikelser": [
    "Spårändrat",
    "Åter i trafik"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1710_Y-Hb",
@@ -993,7 +1123,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1034_Mc-Hb",
@@ -1010,7 +1142,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1047_Hb-Mc",
@@ -1027,7 +1161,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1713_Hb-Y",
@@ -1044,7 +1180,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1708_Y-Hb",
@@ -1061,7 +1199,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1026_Mc-Hb",
@@ -1078,7 +1218,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1039_Hb-Mc",
@@ -1097,7 +1239,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1711_Hb-Y",
@@ -1114,7 +1258,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1706_Y-Hb",
@@ -1131,7 +1277,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1018_Mc-Hb",
@@ -1148,7 +1296,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-29_1031_Hb-Mc",
@@ -1167,7 +1317,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1733_Hb-Y",
@@ -1184,7 +1336,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1110_Mc-Hb",
@@ -1201,7 +1355,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1728_Y-Hb",
@@ -1218,7 +1374,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1106_Mc-Hb",
@@ -1235,7 +1393,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1119_Hb-Mc",
@@ -1252,7 +1412,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1731_Hb-Y",
@@ -1269,7 +1431,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1102_Mc-Hb",
@@ -1288,7 +1452,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1115_Hb-Mc",
@@ -1307,7 +1473,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1726_Y-Hb",
@@ -1324,7 +1492,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1098_Mc-Hb",
@@ -1344,7 +1514,9 @@
   "avvikelser": [
    "Spårändrat",
    "Tågkö"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1111_Hb-Mc",
@@ -1361,7 +1533,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1729_Hb-Y",
@@ -1378,7 +1552,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1094_Mc-Hb",
@@ -1395,7 +1571,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1107_Hb-Mc",
@@ -1414,7 +1592,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1724_Y-Hb",
@@ -1431,7 +1611,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1090_Mc-Hb",
@@ -1448,7 +1630,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1103_Hb-Mc",
@@ -1467,7 +1651,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1727_Hb-Y",
@@ -1486,7 +1672,9 @@
   "ersattning": null,
   "avvikelser": [
    "Tågmöte"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1086_Mc-Hb",
@@ -1503,7 +1691,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1099_Hb-Mc",
@@ -1520,7 +1710,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1722_Y-Hb",
@@ -1537,7 +1729,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1082_Mc-Hb",
@@ -1554,7 +1748,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1095_Hb-Mc",
@@ -1571,7 +1767,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1715_Hb-Y",
@@ -1588,7 +1786,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1051_Hb-Mc",
@@ -1605,7 +1805,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1710_Y-Hb",
@@ -1622,7 +1824,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1034_Mc-Hb",
@@ -1639,7 +1843,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1047_Hb-Mc",
@@ -1656,7 +1862,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1713_Hb-Y",
@@ -1673,7 +1881,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1708_Y-Hb",
@@ -1690,7 +1900,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1026_Mc-Hb",
@@ -1707,7 +1919,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1039_Hb-Mc",
@@ -1724,7 +1938,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1711_Hb-Y",
@@ -1743,7 +1959,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1706_Y-Hb",
@@ -1760,7 +1978,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1018_Mc-Hb",
@@ -1777,7 +1997,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-28_1031_Hb-Mc",
@@ -1796,7 +2018,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1733_Hb-Y",
@@ -1813,7 +2037,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1110_Mc-Hb",
@@ -1830,7 +2056,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1382_Mc-Hb",
@@ -1847,7 +2075,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1781_Hb-Y",
@@ -1866,7 +2096,9 @@
   "ersattning": "75 %",
   "avvikelser": [
    "Fordonsfel"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1728_Y-Hb",
@@ -1886,7 +2118,9 @@
   "avvikelser": [
    "Tågmöte",
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1106_Mc-Hb",
@@ -1903,7 +2137,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1119_Hb-Mc",
@@ -1920,7 +2156,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1378_Mc-Hb",
@@ -1937,7 +2175,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1731_Hb-Y",
@@ -1954,7 +2194,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1776_Y-Hb",
@@ -1973,7 +2215,9 @@
   "ersattning": null,
   "avvikelser": [
    "Kort tåg"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1102_Mc-Hb",
@@ -1992,7 +2236,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1115_Hb-Mc",
@@ -2011,7 +2257,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1376_Mc-Hb",
@@ -2028,7 +2276,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1779_Hb-Y",
@@ -2045,7 +2295,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1726_Y-Hb",
@@ -2062,7 +2314,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1098_Mc-Hb",
@@ -2079,7 +2333,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_11389_Hb-Mc",
@@ -2096,7 +2352,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1111_Hb-Mc",
@@ -2113,7 +2371,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1372_Mc-Hb",
@@ -2130,7 +2390,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1729_Hb-Y",
@@ -2149,7 +2411,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1774_Y-Hb",
@@ -2168,7 +2432,9 @@
   "ersattning": null,
   "avvikelser": [
    "Tågmöte"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1094_Mc-Hb",
@@ -2187,7 +2453,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1107_Hb-Mc",
@@ -2204,7 +2472,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1777_Hb-Y",
@@ -2221,7 +2491,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1724_Y-Hb",
@@ -2242,7 +2514,9 @@
    "Spårändrat",
    "Kort tåg",
    "Tågmöte"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1090_Mc-Hb",
@@ -2259,7 +2533,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1383_Hb-Mc",
@@ -2276,7 +2552,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1103_Hb-Mc",
@@ -2293,7 +2571,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_11366_Mc-Hb",
@@ -2312,7 +2592,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1727_Hb-Y",
@@ -2329,7 +2611,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1772_Y-Hb",
@@ -2346,7 +2630,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1086_Mc-Hb",
@@ -2363,7 +2649,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1379_Hb-Mc",
@@ -2380,7 +2668,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1099_Hb-Mc",
@@ -2397,7 +2687,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1775_Hb-Y",
@@ -2414,7 +2706,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1722_Y-Hb",
@@ -2431,7 +2725,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1082_Mc-Hb",
@@ -2448,7 +2744,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1377_Hb-Mc",
@@ -2467,7 +2765,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1095_Hb-Mc",
@@ -2486,7 +2786,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1715_Hb-Y",
@@ -2503,7 +2805,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1760_Y-Hb",
@@ -2520,7 +2824,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1038_Mc-Hb",
@@ -2537,7 +2843,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1051_Hb-Mc",
@@ -2556,7 +2864,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1763_Hb-Y",
@@ -2573,7 +2883,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1710_Y-Hb",
@@ -2590,7 +2902,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1034_Mc-Hb",
@@ -2607,7 +2921,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1047_Hb-Mc",
@@ -2626,7 +2942,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1324_Mc-Hb",
@@ -2643,7 +2961,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1713_Hb-Y",
@@ -2662,7 +2982,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1758_Y-Hb",
@@ -2681,7 +3003,9 @@
   "ersattning": null,
   "avvikelser": [
    "Kort tåg"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1030_Mc-Hb",
@@ -2698,7 +3022,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1043_Hb-Mc",
@@ -2717,7 +3043,9 @@
   "ersattning": null,
   "avvikelser": [
    "Personalbyte"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1322_Mc-Hb",
@@ -2736,7 +3064,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1761_Hb-Y",
@@ -2755,7 +3085,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1708_Y-Hb",
@@ -2774,7 +3106,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1026_Mc-Hb",
@@ -2793,7 +3127,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1039_Hb-Mc",
@@ -2810,7 +3146,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1318_Mc-Hb",
@@ -2829,7 +3167,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1711_Hb-Y",
@@ -2846,7 +3186,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1756_Y-Hb",
@@ -2863,7 +3205,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1022_Mc-Hb",
@@ -2880,7 +3224,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1331_Hb-Mc",
@@ -2897,7 +3243,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1035_Hb-Mc",
@@ -2916,7 +3264,9 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_11316_Mc-Hb",
@@ -2935,7 +3285,9 @@
   "ersattning": "50 %",
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1759_Hb-Y",
@@ -2952,7 +3304,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1706_Y-Hb",
@@ -2969,7 +3323,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1018_Mc-Hb",
@@ -2988,7 +3344,9 @@
   "ersattning": null,
   "avvikelser": [
    "Fordonsfel"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1329_Hb-Mc",
@@ -3005,7 +3363,9 @@
   "installt": false,
   "status": "ankommet",
   "ersattning": null,
-  "avvikelser": []
+  "avvikelser": [],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  },
  {
   "id": "2026-11-27_1031_Hb-Mc",
@@ -3024,6 +3384,8 @@
   "ersattning": null,
   "avvikelser": [
    "Spårändrat"
-  ]
+  ],
+  "alternativ": null,
+  "beraknad_forsening_min": null
  }
 ]
